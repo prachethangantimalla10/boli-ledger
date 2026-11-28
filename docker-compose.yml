@@ -1,0 +1,13 @@
+services:
+  web:
+    build: .
+    ports:
+      - "3000:3000"
+    environment:
+      - PORT=3000
+      - HOST=0.0.0.0
+      - NODE_ENV=production
+      - DATABASE_PATH=/app/data/boli-ledger.sqlite
+    volumes:
+      - ./data:/app/data
+    restart: unless-stopped

@@ -1,0 +1,524 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Boli Ledger — Voice-First Business Helper</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">ब</div>
+        <div>
+          <div class="brand-title">Boli Ledger</div>
+          <div class="brand-sub">Voice-first business helper</div>
+        </div>
+      </div>
+
+      <div class="topbar-controls">
+        <div id="connection-pill" class="status-pill demo">Demo mode — not connected to a phone number</div>
+        <label class="vendor-select-wrap" for="vendor-select">
+          <span class="sr-only">Active shop</span>
+          <select id="vendor-select" aria-label="Select shop"></select>
+        </label>
+      </div>
+    </div>
+
+    <nav class="desktop-nav" aria-label="Primary navigation">
+      <button class="nav-btn active" data-tab="home">Home &amp; Call</button>
+      <button class="nav-btn" data-tab="dashboard">Dashboard</button>
+      <button class="nav-btn" data-tab="sales">Sales</button>
+      <button class="nav-btn" data-tab="expenses">Expenses</button>
+      <button class="nav-btn" data-tab="stock">Stock</button>
+      <button class="nav-btn" data-tab="udhaar">Udhaar</button>
+      <button class="nav-btn" data-tab="reports">Reports</button>
+      <button class="nav-btn" data-tab="reminders">Reminders</button>
+      <button class="nav-btn" data-tab="history">History</button>
+      <button class="nav-btn" data-tab="settings">Settings &amp; Setup</button>
+      <button class="nav-btn" data-tab="tests">Test Checklist</button>
+    </nav>
+  </header>
+
+  <main class="main-container">
+    <div id="global-banner" class="banner hidden" role="status" aria-live="polite"></div>
+
+    <!-- HOME & CALL TAB -->
+    <section id="tab-home" class="tab-panel active">
+      <div class="hero-card">
+        <div class="hero-copy">
+          <h1>Record your shop ledger by speaking.</h1>
+          <p class="hero-one-liner">
+            Speak your daily sales, expenses, stock, and customer udhaar in a short phone call—no typing or accounting app needed.
+          </p>
+          <div id="home-phone-box" class="phone-status-box"></div>
+          <div class="hero-actions">
+            <button id="start-demo-call-btn" class="btn btn-primary btn-xl">
+              📞 Start demo call
+            </button>
+            <button class="btn btn-secondary btn-lg" data-jump="dashboard">
+              Open Shop Dashboard
+            </button>
+          </div>
+          <p class="small-note">
+            A keypad-phone user in production dials the assigned Boli Ledger number; they do not need to install an Android app.
+          </p>
+        </div>
+
+        <div class="call-steps-card">
+          <h2>How a call works</h2>
+          <ol class="simple-steps">
+            <li><strong>Choose language:</strong> Say your language or press a number. Say <em>help</em> any time.</li>
+            <li><strong>Speak naturally:</strong> Say things like <em>“Sale, ₹50, cash”</em>, <em>“Expense, ₹40 for cups”</em>, or <em>“Add ₹100 udhaar for Raju.”</em></li>
+            <li><strong>Confirm before saving:</strong> Boli Ledger reads back what it heard. Press <strong>1</strong> or say <strong>save</strong> before anything is written.</li>
+          </ol>
+          <div class="privacy-mini">
+            <strong>Simple privacy:</strong> Boli Ledger records business entries and does not move or verify money. Audio is not recorded or kept by default.
+          </div>
+        </div>
+      </div>
+
+      <!-- ACTIVE BROWSER DEMO CALL PANEL -->
+      <section id="call-console" class="call-console hidden" aria-label="Browser demo phone call">
+        <div class="call-header">
+          <div>
+            <div class="call-badge-row">
+              <span class="status-pill demo">Demo mode — simulated phone call</span>
+              <span id="listening-indicator" class="listening-pill off">
+                <span class="dot"></span>
+                <span id="listening-text">Listening off</span>
+              </span>
+            </div>
+            <h2 id="call-vendor-heading">Simulated Call</h2>
+          </div>
+          <div class="call-header-actions">
+            <button id="toggle-speaker-btn" class="btn btn-secondary">🔊 Speaker On</button>
+            <button id="toggle-slower-btn" class="btn btn-secondary">🐢 Slower (#)</button>
+            <button id="end-call-btn" class="btn btn-danger">📵 End Call</button>
+          </div>
+        </div>
+
+        <div class="mic-status-bar-wrapper">
+          <div id="mic-status-bar" class="mic-status-bar"></div>
+          <div class="mic-toolbar-actions">
+            <button type="button" id="test-mic-btn" class="btn btn-secondary btn-sm" title="Test audio levels and microphone input">
+              🎤 Test Mic Hardware
+            </button>
+            <label class="autolisten-label" title="Automatically start listening when Boli Ledger finishes speaking">
+              <input type="checkbox" id="autolisten-checkbox" checked />
+              <span>Auto-listen after speech</span>
+            </label>
+          </div>
+        </div>
+
+        <div id="mic-test-panel" class="mic-test-panel hidden">
+          <div class="mic-test-header">
+            <h4>Microphone Hardware Diagnostics</h4>
+            <button type="button" id="close-mic-test-btn" class="btn-close-sm" title="Close">&times;</button>
+          </div>
+          <div id="mic-test-content" class="mic-test-content">Testing microphone...</div>
+        </div>
+
+        <div id="agent-speaking-notice" class="agent-speaking-notice hidden">
+          🔊 Boli Ledger is speaking... (Tap mic or any keypad key to speak now)
+        </div>
+
+        <div class="call-grid">
+          <div class="transcript-column">
+            <div class="transcript-box" id="call-transcript" aria-live="polite"></div>
+
+            <div class="speech-controls">
+              <div class="mic-button-wrapper">
+                <button id="mic-listen-btn" class="btn btn-primary btn-lg">🎙️ Tap to Speak</button>
+                <div id="audio-level-container" class="audio-level-container" title="Microphone sound level">
+                  <div id="audio-level-bar" class="audio-level-bar"></div>
+                </div>
+              </div>
+              <form id="text-utterance-form" class="text-utterance-form">
+                <input
+                  id="text-utterance-input"
+                  type="text"
+                  placeholder="Or type what you would say (e.g. Sold two teas for ₹30)"
+                  autocomplete="off"
+                />
+                <button type="submit" class="btn btn-secondary">Send</button>
+              </form>
+            </div>
+            <div id="live-speech-preview" class="live-speech-preview hidden"></div>
+
+            <div class="quick-phrases">
+              <div class="quick-label">Try saying or tapping a sample phrase:</div>
+              <div class="chip-row" id="sample-phrase-chips">
+                <button type="button" class="chip" data-phrase="1">1 (English)</button>
+                <button type="button" class="chip" data-phrase="2">2 (Hindi हिन्दी)</button>
+                <button type="button" class="chip" data-phrase="3">3 (Tamil தமிழ்)</button>
+                <button type="button" class="chip" data-phrase="4">4 (Telugu తెలుగు)</button>
+                <button type="button" class="chip" data-phrase="5">5 (Marathi मराठी)</button>
+                <button type="button" class="chip" data-phrase="6">6 (Bengali বাংলা)</button>
+                <button type="button" class="chip" data-phrase="7">7 (Kannada ಕನ್ನಡ)</button>
+                <button type="button" class="chip" data-phrase="8">8 (Gujarati ગુજરાતી)</button>
+                <button type="button" class="chip" data-phrase="Sale, ₹50, cash">Sale, ₹50, cash</button>
+                <button type="button" class="chip" data-phrase="అమ్మకం ₹50 నగదు">అమ్మకం ₹50 నగదు (Telugu Sale)</button>
+                <button type="button" class="chip" data-phrase="రెండు టీలు ₹30 కి అమ్మాను">రెండు టీలు ₹30 (2 Teas ₹30)</button>
+                <button type="button" class="chip" data-phrase="ఖర్చు కప్పుల కోసం ₹40">ఖర్చు ₹40 కప్పులు (Telugu Expense)</button>
+                <button type="button" class="chip" data-phrase="ఈ వారం నా ఖర్చులు ఎంత?">ఈ వారం ఖర్చులు ఎంత? (Weekly expenses)</button>
+                <button type="button" class="chip" data-phrase="నేను 10 kg చక్కెర కొన్నాను">10 kg చక్కెర కొన్నాను (Stock 10 kg sugar)</button>
+                <button type="button" class="chip" data-phrase="రాజుకి ₹100 అప్పు రాయండి">రాజుకి ₹100 అప్పు (Telugu Udhaar)</button>
+                <button type="button" class="chip" data-phrase="రాజు ₹30 చెల్లించాడు">రాజు ₹30 చెల్లించాడు (Raju repaid ₹30)</button>
+                <button type="button" class="chip" data-phrase="ఎవరు బాకీ ఉన్నారు?">ఎవరు బాకీ ఉన్నారు? (Who owes)</button>
+                <button type="button" class="chip" data-phrase="ఈరోజు లెక్క ఎంత?">ఈరోజు లెక్క ఎంత? (Today totals)</button>
+                <button type="button" class="chip" data-phrase="Sold two teas for ₹30">Sold two teas for ₹30</button>
+                <button type="button" class="chip" data-phrase="Expense, ₹40 for cups">Expense, ₹40 for cups</button>
+                <button type="button" class="chip" data-phrase="What are my expenses this week?">What are my expenses this week?</button>
+                <button type="button" class="chip" data-phrase="I bought 10 kg of sugar">I bought 10 kg of sugar</button>
+                <button type="button" class="chip" data-phrase="Sold 2 kg sugar for ₹80 cash">Sold 2 kg sugar for ₹80 cash</button>
+                <button type="button" class="chip" data-phrase="Bought 20 water bottles">Bought 20 water bottles</button>
+                <button type="button" class="chip" data-phrase="Add ₹100 udhaar for Raju">Add ₹100 udhaar for Raju</button>
+                <button type="button" class="chip" data-phrase="Raju paid ₹30">Raju paid ₹30</button>
+                <button type="button" class="chip" data-phrase="Who owes me money?">Who owes me money?</button>
+                <button type="button" class="chip" data-phrase="How many bottles are left?">How many bottles are left?</button>
+                <button type="button" class="chip" data-phrase="What were today's cash and UPI totals?">Today's cash &amp; UPI</button>
+                <button type="button" class="chip" data-phrase="Remind me to buy cups tomorrow at 10 am">Remind me tomorrow at 10 am</button>
+                <button type="button" class="chip" data-phrase="Sale for ₹15 or ₹50">Test ambiguous (15 or 50)</button>
+                <button type="button" class="chip" data-phrase="[noisy] sale" data-confidence="0.3">Test noisy audio</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="keypad-column">
+            <h3>Phone Keypad (DTMF)</h3>
+            <p class="small-note">Press single digits for menus (1 Save, 2 Change, 0 Cancel/End), or enter multi-digit rupees and tap Send Number.</p>
+            <div class="keypad-buffer-row">
+              <input id="keypad-buffer" type="text" readonly placeholder="Digits..." aria-label="Entered keypad digits" />
+              <button id="keypad-send-btn" class="btn btn-primary" type="button">Send #</button>
+              <button id="keypad-clear-btn" class="btn btn-secondary" type="button">Clear</button>
+            </div>
+            <div class="dtmf-grid" id="dtmf-keypad">
+              <button type="button" class="dtmf-btn" data-key="1">1<span>Save / Cash</span></button>
+              <button type="button" class="dtmf-btn" data-key="2">2<span>Change / UPI</span></button>
+              <button type="button" class="dtmf-btn" data-key="3">3<span>Other / Week</span></button>
+              <button type="button" class="dtmf-btn" data-key="4">4</button>
+              <button type="button" class="dtmf-btn" data-key="5">5</button>
+              <button type="button" class="dtmf-btn" data-key="6">6</button>
+              <button type="button" class="dtmf-btn" data-key="7">7</button>
+              <button type="button" class="dtmf-btn" data-key="8">8<span>Help</span></button>
+              <button type="button" class="dtmf-btn" data-key="9">9<span>Language</span></button>
+              <button type="button" class="dtmf-btn" data-key="*">*<span>Repeat</span></button>
+              <button type="button" class="dtmf-btn" data-key="0">0<span>Cancel / End</span></button>
+              <button type="button" class="dtmf-btn" data-key="#">#<span>Slower</span></button>
+            </div>
+            <div class="call-utility-btns">
+              <button type="button" class="btn btn-secondary" id="call-undo-btn">↩️ Undo last entry</button>
+              <button type="button" class="btn btn-secondary" id="call-repeat-btn">🔁 Repeat prompt</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <!-- DASHBOARD TAB -->
+    <section id="tab-dashboard" class="tab-panel">
+      <div class="section-header">
+        <div>
+          <h2 id="dashboard-shop-title">Today's Shop Summary</h2>
+          <p class="small-note">All figures below are vendor-recorded only — not payment-verified.</p>
+        </div>
+        <button class="btn btn-primary" data-jump="home">📞 Start demo call</button>
+      </div>
+
+      <div id="dashboard-cards" class="summary-grid"></div>
+
+      <div class="dashboard-two-col">
+        <div class="panel-card">
+          <div class="panel-head">
+            <h3>Recent Sales &amp; Expenses</h3>
+            <button class="btn btn-link" data-jump="sales">View all →</button>
+          </div>
+          <div id="dashboard-recent"></div>
+        </div>
+
+        <div class="panel-card">
+          <div class="panel-head">
+            <h3>Stock Warnings</h3>
+            <button class="btn btn-link" data-jump="stock">Manage stock →</button>
+          </div>
+          <div id="dashboard-stock-warnings"></div>
+
+          <div class="panel-head mt-lg">
+            <h3>Outstanding Udhaar</h3>
+            <button id="dash-udhaar-privacy-btn" class="btn btn-secondary btn-sm">👁️ Hide amounts</button>
+          </div>
+          <div id="dashboard-udhaar"></div>
+
+          <div class="panel-head mt-lg">
+            <h3>Upcoming &amp; Due Reminders</h3>
+            <button class="btn btn-link" data-jump="reminders">Manage →</button>
+          </div>
+          <div id="dashboard-reminders"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SALES TAB -->
+    <section id="tab-sales" class="tab-panel">
+      <div class="section-header">
+        <div>
+          <h2>Sales</h2>
+          <p class="small-note">Cash &amp; UPI totals are vendor-recorded only — not payment-verified.</p>
+        </div>
+      </div>
+
+      <form id="add-sale-form" class="entry-form panel-card">
+        <h3>Record a Sale</h3>
+        <div class="form-grid">
+          <label>Item <input name="item" required placeholder="e.g. Tea, Water bottle" /></label>
+          <label>Quantity <input name="quantity" type="number" step="1" min="1" value="1" required /></label>
+          <label>Total Amount (₹) <input name="amount" type="number" step="0.01" min="1" required placeholder="50" /></label>
+          <label>Payment Type
+            <select name="paymentType" required>
+              <option value="">Choose payment type...</option>
+              <option value="cash">Cash</option>
+              <option value="upi">UPI (Not verified)</option>
+              <option value="other">Other</option>
+            </select>
+          </label>
+          <label>Unit Cost ₹ (optional) <input name="unitCost" type="number" step="0.01" min="0" placeholder="Leave blank if unknown" /></label>
+        </div>
+        <button type="submit" class="btn btn-primary">Save Sale</button>
+      </form>
+
+      <div id="sales-list" class="panel-card mt-md"></div>
+    </section>
+
+    <!-- EXPENSES TAB -->
+    <section id="tab-expenses" class="tab-panel">
+      <div class="section-header">
+        <div>
+          <h2>Expenses</h2>
+          <p class="small-note" id="expenses-total-note"></p>
+        </div>
+      </div>
+
+      <form id="add-expense-form" class="entry-form panel-card">
+        <h3>Record an Expense</h3>
+        <div class="form-grid">
+          <label>Item / Reason <input name="item" required placeholder="e.g. Paper cups, Milk" /></label>
+          <label>Amount (₹) <input name="amount" type="number" step="0.01" min="1" required placeholder="40" /></label>
+          <label>Category
+            <select name="category">
+              <option value="supplies">Supplies</option>
+              <option value="ingredients">Ingredients</option>
+              <option value="utilities">Gas / Electricity</option>
+              <option value="transport">Transport</option>
+              <option value="other">Other</option>
+            </select>
+          </label>
+        </div>
+        <button type="submit" class="btn btn-primary">Save Expense</button>
+      </form>
+
+      <div id="expenses-list" class="panel-card mt-md"></div>
+    </section>
+
+    <!-- STOCK TAB -->
+    <section id="tab-stock" class="tab-panel">
+      <div class="section-header">
+        <div>
+          <h2>Stock</h2>
+          <p class="small-note">Stock decreases automatically when a sale matches a known item and quantity.</p>
+        </div>
+      </div>
+
+      <form id="add-stock-form" class="entry-form panel-card">
+        <h3>Add Stock Purchase</h3>
+        <div class="form-grid">
+          <label>Item Name <input name="itemName" required placeholder="e.g. Water bottle" /></label>
+          <label>Quantity Added <input name="quantity" type="number" step="1" min="1" required placeholder="20" /></label>
+          <label>Unit <input name="unit" value="pcs" placeholder="bottles, packs, pcs" /></label>
+          <label>Low-Stock Warning At <input name="lowStockThreshold" type="number" min="0" value="5" /></label>
+          <label>Unit Cost ₹ (optional) <input name="unitCost" type="number" step="0.01" min="0" placeholder="Optional" /></label>
+        </div>
+        <button type="submit" class="btn btn-primary">Add Stock</button>
+      </form>
+
+      <div id="stock-list" class="panel-card mt-md"></div>
+      <div id="stock-movements-list" class="panel-card mt-md"></div>
+    </section>
+
+    <!-- UDHAAR TAB -->
+    <section id="tab-udhaar" class="tab-panel">
+      <div class="section-header">
+        <div>
+          <h2>Udhaar (Customer Credit)</h2>
+          <p class="small-note">Private customer credit tracked by nickname only.</p>
+        </div>
+        <button id="udhaar-privacy-btn" class="btn btn-secondary">👁️ Hide balances</button>
+      </div>
+
+      <div class="two-forms-grid">
+        <form id="add-udhaar-form" class="entry-form panel-card">
+          <h3>Add Udhaar / Record Repayment</h3>
+          <div class="form-grid">
+            <label>Customer Nickname <input name="nickname" required placeholder="e.g. Raju" /></label>
+            <label>Type
+              <select name="txType">
+                <option value="credit">Add Credit (Udhaar given)</option>
+                <option value="repayment">Record Repayment (Cash/UPI received)</option>
+              </select>
+            </label>
+            <label>Amount (₹) <input name="amount" type="number" step="0.01" min="1" required placeholder="100" /></label>
+            <label>Note (optional) <input name="note" placeholder="e.g. Tea & snacks" /></label>
+          </div>
+          <button type="submit" class="btn btn-primary">Save Udhaar Entry</button>
+        </form>
+      </div>
+
+      <div id="udhaar-accounts-list" class="panel-card mt-md"></div>
+      <div id="udhaar-tx-list" class="panel-card mt-md"></div>
+    </section>
+
+    <!-- REPORTS TAB -->
+    <section id="tab-reports" class="tab-panel">
+      <div class="section-header">
+        <div>
+          <h2>Daily &amp; Weekly Reports</h2>
+          <p class="small-note">Totals are vendor-recorded only — not connected to banks or UPI payment verification.</p>
+        </div>
+        <div class="btn-group">
+          <button id="report-today-btn" class="btn btn-primary">Today</button>
+          <button id="report-week-btn" class="btn btn-secondary">This Week (7 Days)</button>
+        </div>
+      </div>
+
+      <div id="reports-content" class="panel-card"></div>
+    </section>
+
+    <!-- REMINDERS TAB -->
+    <section id="tab-reminders" class="tab-panel">
+      <div class="section-header">
+        <div>
+          <h2>Reminders</h2>
+          <p class="small-note" id="reminder-provider-note">Reminders appear on this website and during calls.</p>
+        </div>
+        <div class="btn-group">
+          <button id="enable-browser-notif-btn" class="btn btn-secondary btn-sm">🔔 Enable Browser Alerts</button>
+        </div>
+      </div>
+
+      <!-- Test Mode: Time Travel & Immediate Trigger -->
+      <div class="panel-card time-travel-card mb-md">
+        <div class="panel-head">
+          <h3>⏱️ Reminder Test Mode (Time Travel &amp; Trigger)</h3>
+          <span class="badge" id="test-clock-badge">Real-time</span>
+        </div>
+        <p class="small-note">Move simulated time forward or trigger pending reminders immediately without waiting until tomorrow.</p>
+        <div class="hero-actions mt-sm">
+          <button id="time-travel-1h-btn" class="btn btn-secondary btn-sm">+1 Hour</button>
+          <button id="time-travel-1d-btn" class="btn btn-secondary btn-sm">+1 Day (Tomorrow)</button>
+          <button id="trigger-due-now-btn" class="btn btn-primary btn-sm">⚡ Trigger Due Reminders Now</button>
+          <button id="reset-test-clock-btn" class="btn btn-secondary btn-sm">↺ Reset Clock</button>
+        </div>
+      </div>
+
+      <form id="add-reminder-form" class="entry-form panel-card">
+        <h3>Create Reminder</h3>
+        <div class="form-grid">
+          <label>What to remember <input name="title" required placeholder="e.g. Buy paper cups" /></label>
+          <label>Category
+            <select name="category">
+              <option value="restock">Restock</option>
+              <option value="supplier">Supplier payment</option>
+              <option value="bill">Shop bill</option>
+            </select>
+          </label>
+          <label>Due Date &amp; Time <input name="dueAt" type="datetime-local" required /></label>
+        </div>
+        <button type="submit" class="btn btn-primary">Save Reminder</button>
+      </form>
+
+      <!-- In-app Reminder Alert Box -->
+      <div id="in-app-reminder-alert" class="banner warn hidden mt-md" role="alert"></div>
+
+      <div id="reminders-list" class="panel-card mt-md"></div>
+    </section>
+
+    <!-- HISTORY / AUDIT TAB -->
+    <section id="tab-history" class="tab-panel">
+      <div class="section-header">
+        <div>
+          <h2>Correction &amp; Deletion History</h2>
+          <p class="small-note">Every save, edit, deletion, and voice undo is logged with a timestamp.</p>
+        </div>
+      </div>
+      <div id="audit-list" class="panel-card"></div>
+    </section>
+
+    <!-- SETTINGS & SETUP TAB -->
+    <section id="tab-settings" class="tab-panel">
+      <div class="section-header">
+        <h2>Language, Privacy &amp; Provider Setup</h2>
+      </div>
+
+      <div class="dashboard-two-col">
+        <div class="panel-card">
+          <h3>Voice &amp; Language Settings</h3>
+          <p class="small-note">Only languages supported by the active speech services are shown below. Boli Ledger does not claim all Indian languages or perfect accent recognition.</p>
+          <div class="form-grid mt-sm">
+            <label>Preferred Call Language
+              <select id="settings-language-select"></select>
+            </label>
+            <label class="checkbox-row">
+              <input type="checkbox" id="settings-slower-checkbox" />
+              <span>Use slower spoken prompts by default</span>
+            </label>
+          </div>
+          <button id="save-voice-settings-btn" class="btn btn-primary mt-sm">Save Language Settings</button>
+          <div id="supported-languages-table" class="mt-md"></div>
+        </div>
+
+        <div class="panel-card">
+          <h3>Connection Status &amp; Administrator Setup</h3>
+          <div id="admin-setup-status"></div>
+
+          <h3 class="mt-lg">Privacy Notice</h3>
+          <ul class="plain-list">
+            <li>Boli Ledger records business entries and does not move, hold, or verify money.</li>
+            <li>No call audio is recorded or kept by default.</li>
+            <li>Each shop's ledger is kept strictly separate by vendor ID.</li>
+            <li>Cash and UPI totals are vendor-recorded only (not payment-verified).</li>
+          </ul>
+
+          <h3 class="mt-lg">Demo Data Reset</h3>
+          <p class="small-note">Restore the sample shops, stock, udhaar, and reminders to a clean state.</p>
+          <button id="reset-demo-btn" class="btn btn-danger mt-sm">Reset Demo Ledger</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TEST CHECKLIST TAB -->
+    <section id="tab-tests" class="tab-panel">
+      <div class="section-header">
+        <div>
+          <h2>Automated Test Checklist</h2>
+          <p class="small-note">Displays real pass/fail results from executed automated tests. No test is marked passed unless it actually ran.</p>
+        </div>
+        <button id="run-tests-btn" class="btn btn-primary">▶ Run Automated Tests</button>
+      </div>
+      <div id="tests-checklist-panel" class="panel-card"></div>
+    </section>
+  </main>
+
+  <!-- MOBILE BOTTOM NAVIGATION -->
+  <nav class="mobile-nav" aria-label="Mobile quick navigation">
+    <button class="mnav-btn active" data-tab="home">📞<span>Call</span></button>
+    <button class="mnav-btn" data-tab="dashboard">📊<span>Today</span></button>
+    <button class="mnav-btn" data-tab="sales">💰<span>Sales</span></button>
+    <button class="mnav-btn" data-tab="udhaar">📒<span>Udhaar</span></button>
+    <button class="mnav-btn" data-tab="settings">⚙️<span>More</span></button>
+  </nav>
+
+  <script src="/callDemo.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>

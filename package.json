@@ -1,0 +1,13 @@
+{
+  "name": "boli-ledger",
+  "version": "1.0.0",
+  "description": "Voice-first ledger and business helper for small vendors in India",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node tests/run-tests.js"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  }
+}
