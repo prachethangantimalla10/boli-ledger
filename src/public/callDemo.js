@@ -104,13 +104,18 @@ class BrowserCallController {
     this.callbacks.onAgentSpeaking?.(true);
 
     let ended = false;
+    let fallbackTimer = null;
     const onPlaybackEnd = () => {
       if (ended) return;
       ended = true;
+      if (fallbackTimer) safeClearTimeout(fallbackTimer);
       this.isSpeaking = false;
       this.callbacks.onAgentSpeaking?.(false);
       this.maybeAutoListen();
     };
+
+    // Safety timeout in case browser TTS hangs without firing onend/onerror
+    fallbackTimer = safeSetTimeout(onPlaybackEnd, 12000);
 
     // If server has Sarvam configured, try server-side TTS first
     if (this.callbacks.sarvamConfigured) {
@@ -225,7 +230,11 @@ class BrowserCallController {
       return false;
     }
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      // 5-second timeout on getUserMedia in case user ignores or delays browser permission prompt
+      const stream = await Promise.race([
+        navigator.mediaDevices.getUserMedia({ audio: true }),
+        new Promise((_, reject) => safeSetTimeout(() => reject(new Error('PermissionPromptTimeout')), 5000)),
+      ]);
       for (const track of stream.getTracks()) track.stop();
       this.micPermission = 'granted';
       this.callbacks.onMicStatus('granted', 'Microphone ready. Tap "Tap to Speak" or speak when ready.');
@@ -234,7 +243,7 @@ class BrowserCallController {
       this.micPermission = 'denied';
       this.callbacks.onMicStatus(
         'denied',
-        `Microphone access was denied (${err.name || 'PermissionDenied'}). No audio is recorded. You can still complete the call using the keypad, sample phrases, or typed input.`
+        `Microphone access was not granted (${err.name || err.message || 'PermissionDenied'}). No audio is recorded. You can still complete the call using the keypad, sample phrases, or typed input.`
       );
       return false;
     }
@@ -400,7 +409,7 @@ class BrowserCallController {
     this.slowerVoice = Boolean(session.slowerVoice);
     this.callbacks.onSessionUpdate(session);
 
-    // Request mic access first or concurrently with error safety
+    // Check mic permission with error safety
     try {
       await this.checkAndRequestMic();
     } catch {}
