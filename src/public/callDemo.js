@@ -148,13 +148,60 @@ class BrowserCallController {
     }
 
     try {
-      const utter = new SpeechSynthesisUtterance(text);
+      // Clean and normalize text for speech engines (expand currency symbol so TTS doesn't say "unknown symbol")
+      let speechText = String(text || '');
+      const currentLang = (this.language || 'en-IN').toLowerCase();
+      if (currentLang.startsWith('te')) {
+        speechText = speechText.replace(/₹\s*(\d+(?:\.\d+)?)/g, '$1 రూపాయలు');
+      } else if (currentLang.startsWith('hi') || currentLang.startsWith('mr')) {
+        speechText = speechText.replace(/₹\s*(\d+(?:\.\d+)?)/g, '$1 रुपये');
+      } else if (currentLang.startsWith('ta')) {
+        speechText = speechText.replace(/₹\s*(\d+(?:\.\d+)?)/g, '$1 ரூபாய்');
+      } else {
+        speechText = speechText.replace(/₹\s*(\d+(?:\.\d+)?)/g, '$1 rupees');
+      }
+
+      const utter = new SpeechSynthesisUtterance(speechText);
       utter.lang = this.language || 'en-IN';
-      utter.rate = this.slowerVoice ? 0.76 : 0.98;
+      // Calm, clear cadence: 0.88x speed for clear articulation (0.72x when slower voice toggle is active)
+      utter.rate = this.slowerVoice ? 0.72 : 0.88;
+      utter.pitch = 1.0;
       const voices = window.speechSynthesis.getVoices();
-      const exact = voices.find((v) => v.lang === utter.lang);
-      const prefix = voices.find((v) => v.lang.startsWith(utter.lang.split('-')[0]));
-      if (exact || prefix) utter.voice = exact || prefix;
+      
+      // Select the highest-quality natural voice for the target language
+      const targetLang = (this.language || 'en-IN').toLowerCase();
+      const langPrefix = targetLang.split('-')[0];
+      
+      // 1. Exact match with premium/natural voice preference (Google, Microsoft, Natural)
+      let bestVoice = voices.find((v) => {
+        const vLang = (v.lang || '').toLowerCase().replace('_', '-');
+        const vName = (v.name || '').toLowerCase();
+        return vLang === targetLang && (vName.includes('natural') || vName.includes('online') || vName.includes('neural') || vName.includes('google'));
+      });
+
+      // 2. Exact match any voice
+      if (!bestVoice) {
+        bestVoice = voices.find((v) => (v.lang || '').toLowerCase().replace('_', '-') === targetLang);
+      }
+
+      // 3. Language family prefix match (e.g. te, hi, ta, mr, kn) with natural preference
+      if (!bestVoice) {
+        bestVoice = voices.find((v) => {
+          const vLang = (v.lang || '').toLowerCase().replace('_', '-');
+          const vName = (v.name || '').toLowerCase();
+          return vLang.startsWith(langPrefix) && (vName.includes('natural') || vName.includes('neural') || vName.includes('google'));
+        });
+      }
+
+      // 4. Any language family prefix match
+      if (!bestVoice) {
+        bestVoice = voices.find((v) => (v.lang || '').toLowerCase().replace('_', '-').startsWith(langPrefix));
+      }
+
+      if (bestVoice) {
+        utter.voice = bestVoice;
+        utter.lang = bestVoice.lang;
+      }
 
       utter.onend = onPlaybackEnd;
       utter.onerror = onPlaybackEnd;
