@@ -206,10 +206,13 @@ async function testAllEndpoints() {
   results.push({ name: 'GET / (index.html)', ok: rHtml.status === 200 && rHtml.raw.includes('Boli Ledger') });
 
   const rCss = await request('GET', '/styles.css');
-  results.push({ name: 'GET /styles.css', ok: rCss.status === 200 && rCss.raw.includes('bg-dark') });
+  results.push({ name: 'GET /styles.css', ok: rCss.status === 200 && rCss.raw.includes('--primary') });
 
-  const r3d = await request('GET', '/3d-experience.js');
-  results.push({ name: 'GET /3d-experience.js', ok: r3d.status === 200 && r3d.raw.includes('init3DBackdrop') });
+  const rCallDemo = await request('GET', '/callDemo.js');
+  results.push({ name: 'GET /callDemo.js', ok: rCallDemo.status === 200 && rCallDemo.raw.includes('BrowserCallController') });
+
+  const rApp = await request('GET', '/app.js');
+  results.push({ name: 'GET /app.js', ok: rApp.status === 200 && rApp.raw.includes('callCtrl') });
 
   server.close();
 
