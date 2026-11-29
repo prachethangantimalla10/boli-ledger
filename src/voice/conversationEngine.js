@@ -345,7 +345,7 @@ class ConversationEngine {
       }
       if (!d.quantity) d.quantity = 1;
       if (!d.item) {
-        d.item = 'Sale';
+        d.item = session.language === 'te-IN' ? 'వస్తువు' : 'Unspecified item';
       }
 
       // Check stock before read-back confirmation if item matches known stock
@@ -478,10 +478,10 @@ class ConversationEngine {
       if (d.intent === 'sale') {
         const unitLabel = d.unit ? ` ${d.unit}` : '';
         let itemLabel = d.item || 'వస్తువు';
-        itemLabel = itemLabel.replace(/\s+(?:కి|కు)$/u, '').trim();
+        itemLabel = itemLabel.replace(/(?:\s+|[లవు]*)?(?:కి|కు)$/u, '').trim();
         const qtyText = d.quantity && d.quantity !== 1 ? `${d.quantity}${unitLabel} ${itemLabel}` : `${itemLabel}`;
         const payType = d.paymentType === 'cash' ? 'నగదు' : d.paymentType.toUpperCase();
-        return `${qtyText} కి ${formatRupees(d.amount)} ${payType} అమ్మకం నమోదయింది. సేవ్ చేయడానికి 1 నొక్కండి లేదా 'save' అనండి. మార్చడానికి 2 నొక్కండి.`;
+        return `${qtyText}, ${formatRupees(d.amount)} ${payType} అమ్మకం. సేవ్ చేయడానికి 1 నొక్కండి లేదా 'save' అనండి. మార్చడానికి 2 నొక్కండి.`;
       }
       if (d.intent === 'expense') {
         return `${d.item} కోసం ${formatRupees(d.amount)} ఖర్చు నమోదయింది. సేవ్ చేయడానికి 1 నొక్కండి లేదా 'save' అనండి. మార్చడానికి 2 నొక్కండి.`;
@@ -679,36 +679,87 @@ class ConversationEngine {
   }
 
   speakSummary(session, period) {
+    const isTe = session.language === 'te-IN';
+    const isHi = session.language === 'hi-IN';
     const s = this.ledger.getPeriodSummary(session.vendorId, period);
-    const label = period === 'week' ? "This week's" : "Today's";
-    let msg = `${label} recorded sales are ${formatRupees(s.salesTotal)} across ${s.salesCount} sales. `;
-    msg += `Recorded cash is ${formatRupees(s.cashTotal)}, and recorded UPI is ${formatRupees(s.upiTotal)} (not payment-verified). `;
-    msg += `Recorded expenses are ${formatRupees(s.expensesTotal)}. `;
-    if (s.udhaar.outstandingTotal > 0) {
-      msg += `Total udhaar owed to you is ${formatRupees(s.udhaar.outstandingTotal)}. `;
-    }
-    if (s.stock.lowStockCount > 0) {
-      const names = s.stock.lowStockItems.map((i) => i.item_name).join(', ');
-      msg += `Low stock alert for: ${names}. `;
+    let msg = '';
+    if (isTe) {
+      const pLabel = period === 'week' ? 'ఈ వారం' : 'ఈరోజు';
+      msg = `${pLabel} మొత్తం అమ్మకాలు ${formatRupees(s.salesTotal)} (${s.salesCount} అమ్మకాలు). `;
+      msg += `నగదు ${formatRupees(s.cashTotal)}, మరియు UPI ${formatRupees(s.upiTotal)}. `;
+      msg += `మొత్తం ఖర్చులు ${formatRupees(s.expensesTotal)}. `;
+      if (s.udhaar.outstandingTotal > 0) {
+        msg += `రావాల్సిన మొత్తం అప్పు ${formatRupees(s.udhaar.outstandingTotal)}. `;
+      }
+      if (s.stock.lowStockCount > 0) {
+        const names = s.stock.lowStockItems.map((i) => i.item_name).join(', ');
+        msg += `తక్కువ స్టాక్ హెచ్చరిక: ${names}. `;
+      }
+    } else if (isHi) {
+      const pLabel = period === 'week' ? 'इस हफ्ते की' : 'आज की';
+      msg = `${pLabel} कुल बिक्री ${formatRupees(s.salesTotal)} है (${s.salesCount} बिक्री)। `;
+      msg += `नकद ${formatRupees(s.cashTotal)}, और UPI ${formatRupees(s.upiTotal)}। `;
+      msg += `कुल खर्च ${formatRupees(s.expensesTotal)}। `;
+      if (s.udhaar.outstandingTotal > 0) {
+        msg += `कुल बाकी उधार ${formatRupees(s.udhaar.outstandingTotal)}। `;
+      }
+      if (s.stock.lowStockCount > 0) {
+        const names = s.stock.lowStockItems.map((i) => i.item_name).join(', ');
+        msg += `कम स्टॉक चेतावनी: ${names}। `;
+      }
+    } else {
+      const label = period === 'week' ? "This week's" : "Today's";
+      msg = `${label} recorded sales are ${formatRupees(s.salesTotal)} across ${s.salesCount} sales. `;
+      msg += `Recorded cash is ${formatRupees(s.cashTotal)}, and recorded UPI is ${formatRupees(s.upiTotal)} (not payment-verified). `;
+      msg += `Recorded expenses are ${formatRupees(s.expensesTotal)}. `;
+      if (s.udhaar.outstandingTotal > 0) {
+        msg += `Total udhaar owed to you is ${formatRupees(s.udhaar.outstandingTotal)}. `;
+      }
+      if (s.stock.lowStockCount > 0) {
+        const names = s.stock.lowStockItems.map((i) => i.item_name).join(', ');
+        msg += `Low stock alert for: ${names}. `;
+      }
     }
     session.state = 'POST_ACTION';
     return this.respond(session, `${msg}${buildPostActionPrompt(session.language)}`);
   }
 
   speakCashUpiTotals(session) {
+    const isTe = session.language === 'te-IN';
+    const isHi = session.language === 'hi-IN';
     const s = this.ledger.getPeriodSummary(session.vendorId, 'today');
-    const msg = `Today's vendor-recorded totals are: Cash ${formatRupees(s.cashTotal)}, UPI ${formatRupees(s.upiTotal)}, and Other ${formatRupees(s.otherTotal)}. These figures are not payment-verified. `;
+    let msg = '';
+    if (isTe) {
+      msg = `ఈరోజు లెక్కలు: నగదు ${formatRupees(s.cashTotal)}, UPI ${formatRupees(s.upiTotal)}, మరియు ఇతరాలు ${formatRupees(s.otherTotal)}. ఈ లెక్కలు పేమెంట్ ధృవీకరించినవి కావు. `;
+    } else if (isHi) {
+      msg = `आज का हिसाब: नकद ${formatRupees(s.cashTotal)}, UPI ${formatRupees(s.upiTotal)}, और अन्य ${formatRupees(s.otherTotal)}। ये आंकड़े भुगतान सत्यापित नहीं हैं। `;
+    } else {
+      msg = `Today's vendor-recorded totals are: Cash ${formatRupees(s.cashTotal)}, UPI ${formatRupees(s.upiTotal)}, and Other ${formatRupees(s.otherTotal)}. These figures are not payment-verified. `;
+    }
     session.state = 'POST_ACTION';
     return this.respond(session, `${msg}${buildPostActionPrompt(session.language)}`);
   }
 
   speakUdhaarQuery(session, customerNickname) {
+    const isTe = session.language === 'te-IN';
+    const isHi = session.language === 'hi-IN';
     const accounts = this.ledger.listUdhaarAccounts(session.vendorId);
     if (customerNickname) {
       const match = this.ledger.findUdhaarAccount(session.vendorId, customerNickname);
-      const msg = match
-        ? `${match.nickname} owes ${formatRupees(match.balance)}. `
-        : `No udhaar balance found for ${customerNickname}. `;
+      let msg;
+      if (isTe) {
+        msg = match
+          ? `${match.nickname} ${formatRupees(match.balance)} బాకీ ఉన్నారు. `
+          : `${customerNickname} పేరుతో ఎలాంటి అప్పు బాకీ లేదు. `;
+      } else if (isHi) {
+        msg = match
+          ? `${match.nickname} पर ${formatRupees(match.balance)} उधार बाकी है। `
+          : `${customerNickname} के नाम पर कोई उधार बाकी नहीं है। `;
+      } else {
+        msg = match
+          ? `${match.nickname} owes ${formatRupees(match.balance)}. `
+          : `No udhaar balance found for ${customerNickname}. `;
+      }
       session.state = 'POST_ACTION';
       return this.respond(session, `${msg}${buildPostActionPrompt(session.language)}`);
     }
@@ -716,9 +767,22 @@ class ConversationEngine {
     const debtors = accounts.filter((a) => Number(a.balance) > 0);
     if (debtors.length === 0) {
       session.state = 'POST_ACTION';
-      return this.respond(session, `Nobody currently owes udhaar. ${buildPostActionPrompt(session.language)}`);
+      const noDebtors = isTe
+        ? 'ప్రస్తుతం ఎవరూ అప్పు బాకీ లేరు. '
+        : isHi
+        ? 'फिलहाल किसी पर कोई उधार बाकी नहीं है। '
+        : 'Nobody currently owes udhaar. ';
+      return this.respond(session, `${noDebtors}${buildPostActionPrompt(session.language)}`);
     }
-    const listText = debtors.map((d) => `${d.nickname} owes ${formatRupees(d.balance)}`).join(', ');
+
+    let listText;
+    if (isTe) {
+      listText = debtors.map((d) => `${d.nickname} ${formatRupees(d.balance)}`).join(', ') + ' బాకీ ఉన్నారు';
+    } else if (isHi) {
+      listText = debtors.map((d) => `${d.nickname} पर ${formatRupees(d.balance)}`).join(', ') + ' उधार बाकी है';
+    } else {
+      listText = debtors.map((d) => `${d.nickname} owes ${formatRupees(d.balance)}`).join(', ');
+    }
     session.state = 'POST_ACTION';
     return this.respond(session, `${listText}. ${buildPostActionPrompt(session.language)}`);
   }

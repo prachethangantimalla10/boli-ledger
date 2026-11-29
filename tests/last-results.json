@@ -1,5 +1,5 @@
 {
-  "ranAt": "2026-11-29T13:01:23.326Z",
+  "ranAt": "2026-11-29T13:22:22.419Z",
   "summary": {
     "total": 30,
     "passed": 30,
@@ -17,7 +17,7 @@
       "suite": "ledger.test.js",
       "name": "creates, edits, deletes, and totals sales and expenses with audit logs",
       "status": "pass",
-      "durationMs": 21,
+      "durationMs": 18,
       "error": null
     },
     {
@@ -38,7 +38,7 @@
       "suite": "ledger.test.js",
       "name": "queries weekly expenses strictly within local calendar week (Monday to Sunday) with start and end dates",
       "status": "pass",
-      "durationMs": 3,
+      "durationMs": 2,
       "error": null
     },
     {
@@ -66,21 +66,21 @@
       "suite": "nlu-and-conversation.test.js",
       "name": "extracts present slots and never invents missing payment type or amount",
       "status": "pass",
-      "durationMs": 9,
+      "durationMs": 10,
       "error": null
     },
     {
       "suite": "nlu-and-conversation.test.js",
       "name": "completes a sale conversation with missing payment type asked, read-back before save, save, and hang-up",
       "status": "pass",
-      "durationMs": 23,
+      "durationMs": 22,
       "error": null
     },
     {
       "suite": "nlu-and-conversation.test.js",
       "name": "completes an expense conversation and supports undo last entry",
       "status": "pass",
-      "durationMs": 6,
+      "durationMs": 5,
       "error": null
     },
     {
@@ -94,7 +94,7 @@
       "suite": "nlu-and-conversation.test.js",
       "name": "completes new udhaar, repayment, and who owes me money conversation",
       "status": "pass",
-      "durationMs": 6,
+      "durationMs": 4,
       "error": null
     },
     {
@@ -108,14 +108,14 @@
       "suite": "nlu-and-conversation.test.js",
       "name": "handles misheard/noisy amounts, ambiguous pair disambiguation, keypad correction, slower/repeat, and language change",
       "status": "pass",
-      "durationMs": 5,
+      "durationMs": 3,
       "error": null
     },
     {
       "suite": "nlu-and-conversation.test.js",
       "name": "never pretends success if database save fails and offers retry",
       "status": "pass",
-      "durationMs": 3,
+      "durationMs": 2,
       "error": null
     },
     {
@@ -143,77 +143,77 @@
       "suite": "api-and-browser.test.js",
       "name": "handles browser microphone permission denial gracefully and completes call via keypad & text",
       "status": "pass",
-      "durationMs": 10,
+      "durationMs": 9,
       "error": null
     },
     {
       "suite": "api-and-browser.test.js",
       "name": "runs microphone hardware diagnostic and exercises speech recognition lifecycle safely",
       "status": "pass",
-      "durationMs": 8,
+      "durationMs": 7,
       "error": null
     },
     {
       "suite": "audit-e2e.test.js",
       "name": "Case 1: records ₹50 cash sale by voice, appears once in ledger and today total",
       "status": "pass",
-      "durationMs": 39,
+      "durationMs": 41,
       "error": null
     },
     {
       "suite": "audit-e2e.test.js",
       "name": "Case 2: records ₹40 expense, asks for this week expenses, confirms ₹40 with correct week dates",
       "status": "pass",
-      "durationMs": 10,
+      "durationMs": 12,
       "error": null
     },
     {
       "suite": "audit-e2e.test.js",
       "name": "Case 3: bought 10 kg sugar -> Sugar 10 kg, sold 2 kg -> balance 8 kg",
       "status": "pass",
-      "durationMs": 9,
+      "durationMs": 8,
       "error": null
     },
     {
       "suite": "audit-e2e.test.js",
       "name": "Case 4: ₹100 udhaar for Raju, ₹30 repayment -> balance is ₹70",
       "status": "pass",
-      "durationMs": 6,
+      "durationMs": 9,
       "error": null
     },
     {
       "suite": "audit-e2e.test.js",
       "name": "Case 5: separate cash and UPI sales, daily summary totals correctly and labels unverified",
       "status": "pass",
-      "durationMs": 6,
+      "durationMs": 13,
       "error": null
     },
     {
       "suite": "audit-e2e.test.js",
       "name": "Case 6: creates reminder, triggers due time, marks done, and verifies persistence",
       "status": "pass",
-      "durationMs": 6,
+      "durationMs": 8,
       "error": null
     },
     {
       "suite": "audit-e2e.test.js",
       "name": "Case 7: regional language (Hindi/Tamil), mixed phrase, and noisy audio asking again instead of guessing",
       "status": "pass",
-      "durationMs": 3,
+      "durationMs": 4,
       "error": null
     },
     {
       "suite": "audit-e2e.test.js",
       "name": "Case 8: correct and undo entry, verify totals and stock restored, verify strict vendor isolation",
       "status": "pass",
-      "durationMs": 5,
+      "durationMs": 6,
       "error": null
     },
     {
       "suite": "audit-e2e.test.js",
       "name": "Case 9: Telugu regional language vendor flow with mixed phrases, stock, and local summary",
       "status": "pass",
-      "durationMs": 4,
+      "durationMs": 5,
       "error": null
     }
   ]

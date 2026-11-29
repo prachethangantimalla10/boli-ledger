@@ -147,31 +147,55 @@ class BrowserCallController {
     }
 
     try {
-      // Clean and normalize text for speech engines (expand currency symbol so TTS doesn't say "unknown symbol")
+      // Phonetically normalize spoken text so speech engines articulate clear, natural words for common shopkeepers
       let speechText = String(text || '');
       const currentLang = (this.language || 'en-IN').toLowerCase();
-      if (currentLang.startsWith('te')) {
-        speechText = speechText.replace(/₹\s*(\d+(?:\.\d+)?)/g, '$1 రూపాయలు');
-      } else if (currentLang.startsWith('hi') || currentLang.startsWith('mr')) {
-        speechText = speechText.replace(/₹\s*(\d+(?:\.\d+)?)/g, '$1 रुपये');
-      } else if (currentLang.startsWith('ta')) {
+      const langPrefix = currentLang.split('-')[0];
+
+      // Replace currency symbols and numbers with clear phonetic words
+      if (langPrefix === 'te') {
+        const teNumbers = {
+          '0': 'సున్నా', '1': 'ఒకటి', '2': 'రెండు', '3': 'మూడు', '4': 'నాలుగు',
+          '5': 'ఐదు', '6': 'ఆరు', '7': 'ఏడు', '8': 'ఎనిమిది', '9': 'తొమ్మిది',
+          '10': 'పది', '15': 'పదిహేను', '20': 'ఇరవై', '25': 'ఇరవై ఐదు',
+          '30': 'ముప్పై', '35': 'ముప్పై ఐదు', '40': 'నలభై', '50': 'యాభై',
+          '60': 'అరవై', '70': 'డెబ్బై', '80': 'ఎనభై', '90': 'తొంభై',
+          '100': 'వంద', '120': 'నూట ఇరవై', '140': 'నూట నలభై', '150': 'నూట యాభై',
+          '200': 'రెండు వందలు', '500': 'ఐదు వందలు', '1000': 'వెయ్యి'
+        };
+        speechText = speechText.replace(/₹\s*(\d+(?:\.\d+)?)/g, (_, amt) => {
+          const spelled = teNumbers[amt];
+          return spelled ? `${spelled} రూపాయలు` : `${amt} రూపాయలు`;
+        });
+        speechText = speechText.replace(/\b([0-9])\s*(?=నొక్కండి|కోసం|అనండి)/g, (_, d) => `${teNumbers[d] || d} `);
+      } else if (langPrefix === 'hi' || langPrefix === 'mr') {
+        const hiNumbers = {
+          '0': 'शून्य', '1': 'एक', '2': 'दो', '3': 'तीन', '4': 'चार',
+          '5': 'पाँच', '6': 'छह', '7': 'सात', '8': 'आठ', '9': 'नौ',
+          '10': 'दस', '15': 'पंद्रह', '20': 'बीस', '25': 'पच्चीस',
+          '30': 'तीस', '35': 'पैंतीस', '40': 'चालीस', '50': 'पचास',
+          '60': 'साठ', '70': 'सत्तर', '80': 'अस्सी', '90': 'नब्बे',
+          '100': 'सौ', '120': 'एक सौ बीс', '140': 'एक सौ चालीस', '150': 'डेढ़ सौ',
+          '200': 'दो सौ', '500': 'पाँच सौ', '1000': 'एक हज़ार'
+        };
+        speechText = speechText.replace(/₹\s*(\d+(?:\.\d+)?)/g, (_, amt) => {
+          const spelled = hiNumbers[amt];
+          return spelled ? `${spelled} रुपये` : `${amt} रुपये`;
+        });
+        speechText = speechText.replace(/\b([0-9])\s*(?=दबाएं|दबाओ|बोलें)/g, (_, d) => `${hiNumbers[d] || d} `);
+      } else if (langPrefix === 'ta') {
         speechText = speechText.replace(/₹\s*(\d+(?:\.\d+)?)/g, '$1 ரூபாய்');
       } else {
         speechText = speechText.replace(/₹\s*(\d+(?:\.\d+)?)/g, '$1 rupees');
       }
 
-      const utter = new SpeechSynthesisUtterance(speechText);
-      utter.lang = this.language || 'en-IN';
-      // Calm, clear cadence: 0.88x speed for clear articulation (0.72x when slower voice toggle is active)
-      utter.rate = this.slowerVoice ? 0.72 : 0.88;
-      utter.pitch = 1.0;
+      // Smooth out technical abbreviations for speech
+      speechText = speechText.replace(/\bUPI\b/g, 'U.P.I.');
+
       const voices = window.speechSynthesis.getVoices();
-      
-      // Select the highest-quality natural voice for the target language
       const targetLang = (this.language || 'en-IN').toLowerCase();
-      const langPrefix = targetLang.split('-')[0];
-      
-      // 1. Exact match with premium/natural voice preference (Google, Microsoft, Natural)
+
+      // 1. Natural/Neural voice match for target language
       let bestVoice = voices.find((v) => {
         const vLang = (v.lang || '').toLowerCase().replace('_', '-');
         const vName = (v.name || '').toLowerCase();
@@ -197,9 +221,43 @@ class BrowserCallController {
         bestVoice = voices.find((v) => (v.lang || '').toLowerCase().replace('_', '-').startsWith(langPrefix));
       }
 
+      // If browser has NO installed voice for regional script (common on Windows without language packs),
+      // fallback to clear Indian English voice so the user hears understandable spoken words instead of garbled noise.
+      if (!bestVoice && langPrefix !== 'en') {
+        const indianEnglishVoice = voices.find((v) => {
+          const vLang = (v.lang || '').toLowerCase();
+          const vName = (v.name || '').toLowerCase();
+          return vLang === 'en-in' || vName.includes('india') || vName.includes('ravi') || vName.includes('heera');
+        });
+        if (indianEnglishVoice) {
+          bestVoice = indianEnglishVoice;
+          // Clean transliteration for Telugu/Hindi to clear spoken English if host has no regional TTS
+          if (langPrefix === 'te') {
+            speechText = speechText
+              .replace(/బోలి లెడ్జర్‌కి స్వాగతం[^.]*\./, 'Welcome to Boli Ledger. Choose your language: 1 for English, 2 for Hindi, 3 for Tamil, 4 for Telugu.')
+              .replace(/నమోదయింది\.\s*ఈరోజు మొత్తం అమ్మకాలు\s*([^\.]+)\./, 'Saved. Today total sales are $1.')
+              .replace(/మరొక ఎంట్రీని జోడించాలా[^?]*\?/, 'Add another entry or end the call?')
+              .replace(/వివరాలు చెప్పండి లేదా 0 నొక్కండి\./, 'Speak your next entry or press 0 to end call.')
+              .replace(/సేవ్ చేయడానికి 1 నొక్కండి[^.]*\./, 'Press 1 or say save to confirm, or press 2 to change.')
+              .replace(/వద్దు/, 'cancelled')
+              .replace(/సరే/, 'okay');
+          } else if (langPrefix === 'hi') {
+            speechText = speechText
+              .replace(/बोली लेजर में आपका स्वागत है[^.]*।/, 'Welcome to Boli Ledger. Choose your language: 1 for English, 2 for Hindi, 3 for Tamil, 4 for Telugu.')
+              .replace(/और एंट्री जोड़ें[^?]*\?/, 'Add another entry or hear summary?')
+              .replace(/सेव करने के लिए 1 दबाएं[^.]*।/, 'Press 1 or say save to confirm, or press 2 to change.');
+          }
+        }
+      }
+
+      const utter = new SpeechSynthesisUtterance(speechText);
+      utter.lang = (bestVoice && bestVoice.lang) || this.language || 'en-IN';
+      // Clear, patient cadence: 0.85x speed for easy comprehension (0.70x in slower voice mode)
+      utter.rate = this.slowerVoice ? 0.70 : 0.85;
+      utter.pitch = 1.0;
+
       if (bestVoice) {
         utter.voice = bestVoice;
-        utter.lang = bestVoice.lang;
       }
 
       utter.onend = onPlaybackEnd;

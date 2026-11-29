@@ -127,9 +127,10 @@ class LedgerService {
 
   addOrUpdateStockPurchase(vendorId, payload) {
     this.getVendor(vendorId);
-    const itemName = String(payload.itemName || '').trim();
+    const rawName = String(payload.itemName || '').trim();
+    if (!rawName) throw new LedgerError('Stock item name is required.', 'MISSING_ITEM');
+    const itemName = rawName.charAt(0).toUpperCase() + rawName.slice(1);
     const quantity = Number(payload.quantity);
-    if (!itemName) throw new LedgerError('Stock item name is required.', 'MISSING_ITEM');
     if (!Number.isFinite(quantity) || quantity <= 0) {
       throw new LedgerError('Purchase quantity must be greater than zero.', 'INVALID_QUANTITY');
     }
@@ -296,7 +297,7 @@ class LedgerService {
 
   createSale(vendorId, payload) {
     this.getVendor(vendorId);
-    const item = String(payload.item || 'Sale').trim() || 'Sale';
+    const item = String(payload.item || 'General sale').trim() || 'General sale';
     const quantity = payload.quantity !== undefined && payload.quantity !== null ? Number(payload.quantity) : 1;
     const amount = Number(payload.amount);
     const paymentType = String(payload.paymentType || '').toLowerCase();

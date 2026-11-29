@@ -33,7 +33,7 @@ describe('Full End-to-End User Cases Audit (8 Specific Vendor Scenarios)', () =>
     // Speak sale
     const turn1 = engine.handleTurn(session.callId, { text: 'Sale, ₹50, cash' });
     assert.equal(turn1.state, 'CONFIRM_SAVE');
-    assert.match(turn1.reply, /CASH sale of Sale for ₹50/i);
+    assert.match(turn1.reply, /CASH sale of (?:Sale|Unspecified item) for ₹50/i);
 
     // Confirm save
     const turn2 = engine.handleTurn(session.callId, { dtmf: '1' });
