@@ -1,5 +1,5 @@
 {
-  "ranAt": "2026-11-29T12:17:38.961Z",
+  "ranAt": "2026-11-29T12:30:50.424Z",
   "summary": {
     "total": 30,
     "passed": 30,
@@ -10,7 +10,7 @@
       "suite": "ledger.test.js",
       "name": "separates ledgers strictly by vendor",
       "status": "pass",
-      "durationMs": 4,
+      "durationMs": 5,
       "error": null
     },
     {
@@ -45,7 +45,7 @@
       "suite": "ledger.test.js",
       "name": "tracks udhaar credit, repayments, edits, and deletions",
       "status": "pass",
-      "durationMs": 4,
+      "durationMs": 2,
       "error": null
     },
     {
@@ -59,7 +59,7 @@
       "suite": "ledger.test.js",
       "name": "never calls sales minus expenses profit and computes estimated profit only when COGS is known",
       "status": "pass",
-      "durationMs": 3,
+      "durationMs": 2,
       "error": null
     },
     {
@@ -73,35 +73,35 @@
       "suite": "nlu-and-conversation.test.js",
       "name": "completes a sale conversation with missing payment type asked, read-back before save, save, and hang-up",
       "status": "pass",
-      "durationMs": 20,
+      "durationMs": 19,
       "error": null
     },
     {
       "suite": "nlu-and-conversation.test.js",
       "name": "completes an expense conversation and supports undo last entry",
       "status": "pass",
-      "durationMs": 5,
+      "durationMs": 4,
       "error": null
     },
     {
       "suite": "nlu-and-conversation.test.js",
       "name": "completes stock purchase and stock-reducing sale conversation",
       "status": "pass",
-      "durationMs": 9,
+      "durationMs": 10,
       "error": null
     },
     {
       "suite": "nlu-and-conversation.test.js",
       "name": "completes new udhaar, repayment, and who owes me money conversation",
       "status": "pass",
-      "durationMs": 4,
+      "durationMs": 3,
       "error": null
     },
     {
       "suite": "nlu-and-conversation.test.js",
       "name": "answers cash/UPI totals, weekly summary, weekly expenses, and creates a reminder with confirmed date",
       "status": "pass",
-      "durationMs": 6,
+      "durationMs": 5,
       "error": null
     },
     {
@@ -115,14 +115,14 @@
       "suite": "nlu-and-conversation.test.js",
       "name": "never pretends success if database save fails and offers retry",
       "status": "pass",
-      "durationMs": 1,
+      "durationMs": 2,
       "error": null
     },
     {
       "suite": "nlu-and-conversation.test.js",
       "name": "supports complete voice conversation, NLU parsing, confirmations, and summaries in Telugu",
       "status": "pass",
-      "durationMs": 9,
+      "durationMs": 8,
       "error": null
     },
     {
@@ -136,7 +136,7 @@
       "suite": "api-and-browser.test.js",
       "name": "routes inbound Exotel webhooks into the shared conversation engine when configured",
       "status": "pass",
-      "durationMs": 25,
+      "durationMs": 24,
       "error": null
     },
     {
@@ -150,14 +150,14 @@
       "suite": "api-and-browser.test.js",
       "name": "runs microphone hardware diagnostic and exercises speech recognition lifecycle safely",
       "status": "pass",
-      "durationMs": 6,
+      "durationMs": 7,
       "error": null
     },
     {
       "suite": "audit-e2e.test.js",
       "name": "Case 1: records ₹50 cash sale by voice, appears once in ledger and today total",
       "status": "pass",
-      "durationMs": 23,
+      "durationMs": 25,
       "error": null
     },
     {
@@ -185,7 +185,7 @@
       "suite": "audit-e2e.test.js",
       "name": "Case 5: separate cash and UPI sales, daily summary totals correctly and labels unverified",
       "status": "pass",
-      "durationMs": 4,
+      "durationMs": 3,
       "error": null
     },
     {
@@ -213,7 +213,7 @@
       "suite": "audit-e2e.test.js",
       "name": "Case 9: Telugu regional language vendor flow with mixed phrases, stock, and local summary",
       "status": "pass",
-      "durationMs": 2,
+      "durationMs": 3,
       "error": null
     }
   ]

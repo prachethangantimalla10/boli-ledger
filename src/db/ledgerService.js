@@ -800,6 +800,10 @@ class LedgerService {
     return updated;
   }
 
+  completeReminder(vendorId, reminderId, source = 'web_ui') {
+    return this.updateReminder(vendorId, reminderId, { completed: true }, source);
+  }
+
   deleteReminder(vendorId, reminderId, { source = 'web_ui', actionType = 'delete' } = {}) {
     this.getVendor(vendorId);
     const existing = this.db.prepare('SELECT * FROM reminders WHERE id = ? AND vendor_id = ?').get(reminderId, vendorId);

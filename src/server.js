@@ -125,8 +125,8 @@ function createAppServer(options = {}) {
         return sendJson(res, 200, { vendors: ledger.listVendors() });
       }
 
-      const vendorSettingsMatch = pathname.match(/^\/api\/vendors\/([^/]+)\/settings$/);
-      if (method === 'PATCH' && vendorSettingsMatch) {
+      const vendorSettingsMatch = pathname.match(/^\/api\/vendors\/([^/]+)(?:\/settings)?$/);
+      if ((method === 'PATCH' || method === 'PUT') && vendorSettingsMatch) {
         const body = await readBody(req);
         const vendor = ledger.updateVendorSettings(decodeURIComponent(vendorSettingsMatch[1]), body);
         return sendJson(res, 200, { vendor });
@@ -161,7 +161,7 @@ function createAppServer(options = {}) {
         return sendJson(res, 201, result);
       }
       const saleIdMatch = pathname.match(/^\/api\/sales\/(\d+)$/);
-      if (saleIdMatch && method === 'PATCH') {
+      if (saleIdMatch && (method === 'PATCH' || method === 'PUT')) {
         const body = await readBody(req);
         const sale = ledger.updateSale(getVendorId(urlObj, body), Number(saleIdMatch[1]), body);
         return sendJson(res, 200, { sale });
@@ -181,7 +181,7 @@ function createAppServer(options = {}) {
         return sendJson(res, 201, { expense });
       }
       const expenseIdMatch = pathname.match(/^\/api\/expenses\/(\d+)$/);
-      if (expenseIdMatch && method === 'PATCH') {
+      if (expenseIdMatch && (method === 'PATCH' || method === 'PUT')) {
         const body = await readBody(req);
         const expense = ledger.updateExpense(getVendorId(urlObj, body), Number(expenseIdMatch[1]), body);
         return sendJson(res, 200, { expense });
@@ -205,7 +205,7 @@ function createAppServer(options = {}) {
         return sendJson(res, 201, { item });
       }
       const stockIdMatch = pathname.match(/^\/api\/stock\/(\d+)$/);
-      if (stockIdMatch && method === 'PATCH') {
+      if (stockIdMatch && (method === 'PATCH' || method === 'PUT')) {
         const body = await readBody(req);
         const item = ledger.updateStockItem(getVendorId(urlObj, body), Number(stockIdMatch[1]), body);
         return sendJson(res, 200, { item });
@@ -229,7 +229,7 @@ function createAppServer(options = {}) {
         return sendJson(res, 201, result);
       }
       const udhaarAccMatch = pathname.match(/^\/api\/udhaar\/accounts\/(\d+)$/);
-      if (udhaarAccMatch && method === 'PATCH') {
+      if (udhaarAccMatch && (method === 'PATCH' || method === 'PUT')) {
         const body = await readBody(req);
         const account = ledger.updateUdhaarAccount(getVendorId(urlObj, body), Number(udhaarAccMatch[1]), body);
         return sendJson(res, 200, { account });
@@ -254,7 +254,13 @@ function createAppServer(options = {}) {
         return sendJson(res, 201, { reminder });
       }
       const remIdMatch = pathname.match(/^\/api\/reminders\/(\d+)$/);
-      if (remIdMatch && method === 'PATCH') {
+      const remCompleteMatch = pathname.match(/^\/api\/reminders\/(\d+)\/complete$/);
+      if (remCompleteMatch && method === 'POST') {
+        const body = await readBody(req);
+        const reminder = ledger.completeReminder(getVendorId(urlObj, body), Number(remCompleteMatch[1]));
+        return sendJson(res, 200, { reminder });
+      }
+      if (remIdMatch && (method === 'PATCH' || method === 'PUT')) {
         const body = await readBody(req);
         const reminder = ledger.updateReminder(getVendorId(urlObj, body), Number(remIdMatch[1]), body);
         return sendJson(res, 200, { reminder });
@@ -279,7 +285,9 @@ function createAppServer(options = {}) {
         return sendJson(res, 200, { report: ledger.getPeriodSummary(vendorId, period) });
       }
       if (method === 'GET' && pathname === '/api/audit') {
-        return sendJson(res, 200, { logs: ledger.listAuditLogs(getVendorId(urlObj)) });
+        const vendorId = getVendorId(urlObj);
+        const logs = ledger.listAuditLogs(vendorId);
+        return sendJson(res, 200, { logs, audit: logs });
       }
       if (method === 'POST' && pathname === '/api/demo/reset') {
         resetDemoData(db);
