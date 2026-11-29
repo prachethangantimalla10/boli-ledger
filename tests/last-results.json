@@ -1,5 +1,5 @@
 {
-  "ranAt": "2026-11-29T12:35:52.394Z",
+  "ranAt": "2026-11-29T12:40:31.828Z",
   "summary": {
     "total": 30,
     "passed": 30,
@@ -10,35 +10,35 @@
       "suite": "ledger.test.js",
       "name": "separates ledgers strictly by vendor",
       "status": "pass",
-      "durationMs": 5,
+      "durationMs": 7,
       "error": null
     },
     {
       "suite": "ledger.test.js",
       "name": "creates, edits, deletes, and totals sales and expenses with audit logs",
       "status": "pass",
-      "durationMs": 17,
+      "durationMs": 23,
       "error": null
     },
     {
       "suite": "ledger.test.js",
       "name": "increases and decreases stock, triggers low-stock warning, and blocks unconfirmed negative stock",
       "status": "pass",
-      "durationMs": 2,
+      "durationMs": 3,
       "error": null
     },
     {
       "suite": "ledger.test.js",
       "name": "handles stock purchases and sales with separate product, numeric quantity, and unit, plus compatible conversion",
       "status": "pass",
-      "durationMs": 2,
+      "durationMs": 3,
       "error": null
     },
     {
       "suite": "ledger.test.js",
       "name": "queries weekly expenses strictly within local calendar week (Monday to Sunday) with start and end dates",
       "status": "pass",
-      "durationMs": 2,
+      "durationMs": 3,
       "error": null
     },
     {
@@ -52,7 +52,7 @@
       "suite": "ledger.test.js",
       "name": "creates, updates, completes, and deletes reminders",
       "status": "pass",
-      "durationMs": 2,
+      "durationMs": 3,
       "error": null
     },
     {
@@ -66,119 +66,119 @@
       "suite": "nlu-and-conversation.test.js",
       "name": "extracts present slots and never invents missing payment type or amount",
       "status": "pass",
-      "durationMs": 8,
+      "durationMs": 10,
       "error": null
     },
     {
       "suite": "nlu-and-conversation.test.js",
       "name": "completes a sale conversation with missing payment type asked, read-back before save, save, and hang-up",
       "status": "pass",
-      "durationMs": 22,
+      "durationMs": 24,
       "error": null
     },
     {
       "suite": "nlu-and-conversation.test.js",
       "name": "completes an expense conversation and supports undo last entry",
       "status": "pass",
-      "durationMs": 5,
+      "durationMs": 7,
       "error": null
     },
     {
       "suite": "nlu-and-conversation.test.js",
       "name": "completes stock purchase and stock-reducing sale conversation",
       "status": "pass",
-      "durationMs": 10,
+      "durationMs": 12,
       "error": null
     },
     {
       "suite": "nlu-and-conversation.test.js",
       "name": "completes new udhaar, repayment, and who owes me money conversation",
       "status": "pass",
-      "durationMs": 3,
+      "durationMs": 6,
       "error": null
     },
     {
       "suite": "nlu-and-conversation.test.js",
       "name": "answers cash/UPI totals, weekly summary, weekly expenses, and creates a reminder with confirmed date",
       "status": "pass",
-      "durationMs": 5,
+      "durationMs": 7,
       "error": null
     },
     {
       "suite": "nlu-and-conversation.test.js",
       "name": "handles misheard/noisy amounts, ambiguous pair disambiguation, keypad correction, slower/repeat, and language change",
       "status": "pass",
-      "durationMs": 3,
+      "durationMs": 4,
       "error": null
     },
     {
       "suite": "nlu-and-conversation.test.js",
       "name": "never pretends success if database save fails and offers retry",
       "status": "pass",
-      "durationMs": 2,
+      "durationMs": 3,
       "error": null
     },
     {
       "suite": "nlu-and-conversation.test.js",
       "name": "supports complete voice conversation, NLU parsing, confirmations, and summaries in Telugu",
       "status": "pass",
-      "durationMs": 7,
+      "durationMs": 11,
       "error": null
     },
     {
       "suite": "api-and-browser.test.js",
       "name": "runs honestly in demo mode with no phone number or secrets leaked when credentials are absent",
       "status": "pass",
-      "durationMs": 8,
+      "durationMs": 13,
       "error": null
     },
     {
       "suite": "api-and-browser.test.js",
       "name": "routes inbound Exotel webhooks into the shared conversation engine when configured",
       "status": "pass",
-      "durationMs": 22,
+      "durationMs": 31,
       "error": null
     },
     {
       "suite": "api-and-browser.test.js",
       "name": "handles browser microphone permission denial gracefully and completes call via keypad & text",
       "status": "pass",
-      "durationMs": 8,
+      "durationMs": 11,
       "error": null
     },
     {
       "suite": "api-and-browser.test.js",
       "name": "runs microphone hardware diagnostic and exercises speech recognition lifecycle safely",
       "status": "pass",
-      "durationMs": 5,
+      "durationMs": 6,
       "error": null
     },
     {
       "suite": "audit-e2e.test.js",
       "name": "Case 1: records ₹50 cash sale by voice, appears once in ledger and today total",
       "status": "pass",
-      "durationMs": 21,
+      "durationMs": 25,
       "error": null
     },
     {
       "suite": "audit-e2e.test.js",
       "name": "Case 2: records ₹40 expense, asks for this week expenses, confirms ₹40 with correct week dates",
       "status": "pass",
-      "durationMs": 6,
+      "durationMs": 7,
       "error": null
     },
     {
       "suite": "audit-e2e.test.js",
       "name": "Case 3: bought 10 kg sugar -> Sugar 10 kg, sold 2 kg -> balance 8 kg",
       "status": "pass",
-      "durationMs": 4,
+      "durationMs": 5,
       "error": null
     },
     {
       "suite": "audit-e2e.test.js",
       "name": "Case 4: ₹100 udhaar for Raju, ₹30 repayment -> balance is ₹70",
       "status": "pass",
-      "durationMs": 4,
+      "durationMs": 5,
       "error": null
     },
     {
@@ -192,7 +192,7 @@
       "suite": "audit-e2e.test.js",
       "name": "Case 6: creates reminder, triggers due time, marks done, and verifies persistence",
       "status": "pass",
-      "durationMs": 3,
+      "durationMs": 4,
       "error": null
     },
     {
@@ -206,14 +206,14 @@
       "suite": "audit-e2e.test.js",
       "name": "Case 8: correct and undo entry, verify totals and stock restored, verify strict vendor isolation",
       "status": "pass",
-      "durationMs": 3,
+      "durationMs": 5,
       "error": null
     },
     {
       "suite": "audit-e2e.test.js",
       "name": "Case 9: Telugu regional language vendor flow with mixed phrases, stock, and local summary",
       "status": "pass",
-      "durationMs": 2,
+      "durationMs": 3,
       "error": null
     }
   ]

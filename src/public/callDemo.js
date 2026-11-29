@@ -407,6 +407,8 @@ class BrowserCallController {
     this.active = true;
     this.language = session.language;
     this.slowerVoice = Boolean(session.slowerVoice);
+    
+    // Display call console and transcript immediately
     this.callbacks.onSessionUpdate(session);
 
     // Check mic permission with error safety
@@ -414,8 +416,11 @@ class BrowserCallController {
       await this.checkAndRequestMic();
     } catch {}
 
-    // Speak prompt immediately
-    this.speakPrompt(session.reply);
+    // Speak prompt safely without blocking UI
+    try {
+      this.speakPrompt(session.reply);
+    } catch {}
+
     return session;
   }
 

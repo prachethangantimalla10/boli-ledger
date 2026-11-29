@@ -157,8 +157,8 @@ const callCtrl = new window.BrowserCallController({
     box.innerHTML = session.transcript
       .map(
         (m) => `
-        <div class="msg ${m.speaker === 'agent' ? 'agent' : 'caller'}">
-          <div class="msg-speaker">${m.speaker === 'agent' ? 'Boli Ledger' : 'You'}</div>
+        <div class="msg chat-bubble ${m.speaker === 'agent' ? 'agent' : 'caller'}">
+          <div class="msg-speaker" style="font-size:0.75rem;font-weight:700;opacity:0.8;margin-bottom:4px;">${m.speaker === 'agent' ? 'Boli Ledger' : 'You'}</div>
           <div>${escapeHtml(m.text)}</div>
         </div>`
       )
