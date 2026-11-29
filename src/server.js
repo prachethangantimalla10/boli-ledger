@@ -420,13 +420,17 @@ function createAppServer(options = {}) {
       }
 
       // --- Static Frontend Assets ---
-      if (method === 'GET') {
+      if (method === 'GET' || method === 'HEAD') {
         const relPath = pathname === '/' ? '/index.html' : pathname;
         const safePath = path.normalize(relPath).replace(/^(\.\.[/\\])+/, '');
         const fullPath = path.join(publicDir, safePath);
         if (fullPath.startsWith(publicDir) && fs.existsSync(fullPath) && fs.statSync(fullPath).isFile()) {
           const ext = path.extname(fullPath).toLowerCase();
           res.writeHead(200, { 'Content-Type': MIME_TYPES[ext] || 'application/octet-stream' });
+          if (method === 'HEAD') {
+            res.end();
+            return;
+          }
           fs.createReadStream(fullPath).pipe(res);
           return;
         }

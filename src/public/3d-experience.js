@@ -193,16 +193,20 @@
     observer.observe(callConsole, { attributes: true, attributeFilter: ['class'] });
   }
 
-  // Initialize once DOM is ready
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', () => {
+  // Initialize safely once DOM is ready
+  function safeInit() {
+    try {
       init3DBackdrop();
       init3DCards();
       initCallVisualizer();
-    });
+    } catch (e) {
+      console.warn('3D experience initialization skipped:', e);
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', safeInit);
   } else {
-    init3DBackdrop();
-    init3DCards();
-    initCallVisualizer();
+    safeInit();
   }
 })();

@@ -944,7 +944,15 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   // Start / Control Browser Demo Call
-  document.getElementById('start-demo-call-btn').addEventListener('click', async () => {
+  const startBtn = document.getElementById('start-demo-call-btn');
+  startBtn.addEventListener('click', async () => {
+    if (callCtrl.active) {
+      document.getElementById('call-console')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      return;
+    }
+    startBtn.disabled = true;
+    const origText = startBtn.innerHTML;
+    startBtn.textContent = '📞 Connecting...';
     try {
       await callCtrl.startCall({
         vendorId: state.vendorId,
@@ -952,6 +960,9 @@ document.addEventListener('DOMContentLoaded', () => {
       });
     } catch (err) {
       showBanner(err.message, 'error');
+    } finally {
+      startBtn.disabled = false;
+      startBtn.innerHTML = origText;
     }
   });
 
