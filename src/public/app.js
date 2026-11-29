@@ -135,6 +135,8 @@ const callCtrl = new window.BrowserCallController({
   onSessionUpdate(session) {
     const consoleEl = document.getElementById('call-console');
     consoleEl.classList.remove('hidden');
+    // Scroll call console into view smoothly
+    consoleEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
     document.getElementById('call-vendor-heading').textContent = `Simulated Call — ${session.vendorName}`;
 

@@ -405,7 +405,13 @@ class BrowserCallController {
     this.language = session.language;
     this.slowerVoice = Boolean(session.slowerVoice);
     this.callbacks.onSessionUpdate(session);
-    await this.checkAndRequestMic();
+
+    // Request mic access first or concurrently with error safety
+    try {
+      await this.checkAndRequestMic();
+    } catch {}
+
+    // Speak prompt immediately
     this.speakPrompt(session.reply);
     return session;
   }
