@@ -288,7 +288,14 @@ describe('Complete Call Conversations (7-Step Flow)', () => {
     engine.handleTurn(session.callId, { dtmf: '1' });
     assert.equal(ledger.getPeriodSummary(vendorId, 'today').udhaar.outstandingTotal, beforeUdhaar + 70);
 
-    // 7. Telugu end call: "పూర్తయింది"
+    // 7. Telugu Debtor list query regression: "ఎవరు బాకీ ఉన్నారు?"
+    const debtorQuery = engine.handleTurn(session.callId, { text: 'ఎవరు బాకీ ఉన్నారు?' });
+    assert.equal(debtorQuery.state, 'POST_ACTION');
+    // Must return list of debtors (రాజు owes ₹70), NOT "No udhaar balance found for ఎవరు"
+    assert.doesNotMatch(debtorQuery.reply, /No udhaar balance found for/i);
+    assert.match(debtorQuery.reply, /రాజు.*70/);
+
+    // 8. Telugu end call: "పూర్తయింది"
     const endTurn = engine.handleTurn(session.callId, { text: 'పూర్తయింది' });
     assert.equal(endTurn.state, 'ENDED');
     assert.match(endTurn.reply, /బోలి లెడ్జర్ ఉపయోగించినందుకు ధన్యవాదాలు/);

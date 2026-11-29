@@ -590,8 +590,16 @@ async function loadReport() {
     <div class="ledger-list mt-md">
       <div class="ledger-row">
         <div>
-          <div class="ledger-row-title">Stock Movement</div>
-          <div class="ledger-row-meta">Added: ${report.stock.addedUnits} unit(s) • Sold from tracked stock: ${report.stock.soldUnits} unit(s) • Low-stock items: ${report.stock.lowStockCount}</div>
+          <div class="ledger-row-title">Stock Movement (Grouped by Product &amp; Unit)</div>
+          <div class="ledger-row-meta">
+            ${
+              report.stock.movementsByUnit && Object.keys(report.stock.movementsByUnit).length > 0
+                ? Object.values(report.stock.movementsByUnit)
+                    .map((m) => `${escapeHtml(m.itemName)}: +${m.added} / -${m.sold} ${escapeHtml(m.unit)}`)
+                    .join(' • ') + ` • Low-stock items: ${report.stock.lowStockCount}`
+                : `Low-stock items: ${report.stock.lowStockCount}`
+            }
+          </div>
         </div>
       </div>
       <div class="ledger-row">

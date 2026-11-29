@@ -997,6 +997,21 @@ class LedgerService {
     }
 
     const expensesTotal = expenses.reduce((sum, e) => sum + Number(e.amount), 0);
+    // Group stock movements by canonical item and unit rather than combining unlike units
+    const stockMovementsByUnit = {};
+    for (const m of movements) {
+      const stockItem = stockItems.find((i) => i.id === m.stock_item_id);
+      const unit = stockItem?.unit || 'pcs';
+      const itemName = stockItem?.item_name || 'Item';
+      const key = `${itemName} (${unit})`;
+      if (!stockMovementsByUnit[key]) {
+        stockMovementsByUnit[key] = { itemName, unit, added: 0, sold: 0 };
+      }
+      const delta = Number(m.delta);
+      if (delta > 0) stockMovementsByUnit[key].added += delta;
+      else if (delta < 0) stockMovementsByUnit[key].sold += Math.abs(delta);
+    }
+
     const stockAddedUnits = movements.filter((m) => Number(m.delta) > 0).reduce((s, m) => s + Number(m.delta), 0);
     const stockSoldUnits = movements.filter((m) => Number(m.delta) < 0).reduce((s, m) => s + Math.abs(Number(m.delta)), 0);
     const lowStockItems = stockItems.filter((i) => i.isLowStock);
@@ -1037,6 +1052,7 @@ class LedgerService {
       stock: {
         addedUnits: stockAddedUnits,
         soldUnits: stockSoldUnits,
+        movementsByUnit: stockMovementsByUnit,
         lowStockCount: lowStockItems.length,
         lowStockItems,
       },

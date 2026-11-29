@@ -146,7 +146,7 @@ class ConversationEngine {
     }
     if ((!expectingNumericSlot && session.state !== 'LANGUAGE_SELECT' && session.state !== 'DISAMBIGUATE_AMOUNT' && rawInput === '9') || /\b(change language|switch language|bhasha)\b/i.test(rawInput)) {
       session.state = 'LANGUAGE_CHANGE';
-      const menu = session.availableLanguages.map((l, i) => `${i + 1} for ${l.name}`).join(', ');
+      const menu = session.availableLanguages.map((l) => `${l.dtmfKey} for ${l.name}`).join(', ');
       return this.respond(session, `Choose your language: ${menu}.`);
     }
     if (/\b(end call|hang up|hangup|goodbye|band karo)\b/i.test(rawInput)) {
@@ -157,7 +157,7 @@ class ConversationEngine {
     if (session.state === 'LANGUAGE_SELECT' || session.state === 'LANGUAGE_CHANGE') {
       const matched = matchLanguageChoice(rawInput, session.availableLanguages);
       if (!matched) {
-        const menu = session.availableLanguages.map((l, i) => `${i + 1} for ${l.name}`).join(', ');
+        const menu = session.availableLanguages.map((l) => `${l.dtmfKey} for ${l.name}`).join(', ');
         return this.respond(session, `Please say a supported language or press a number: ${menu}.`);
       }
       const wasInitial = session.state === 'LANGUAGE_SELECT';
@@ -344,7 +344,9 @@ class ConversationEngine {
         return this.respond(session, `Was ${formatRupees(d.amount)} paid by cash, UPI, or another method? Say cash or UPI, or press 1 for cash, 2 for UPI, 3 for other.`);
       }
       if (!d.quantity) d.quantity = 1;
-      if (!d.item) d.item = 'Sale';
+      if (!d.item) {
+        d.item = 'Sale';
+      }
 
       // Check stock before read-back confirmation if item matches known stock
       const stockMatch = this.ledger.findStockItem(session.vendorId, d.item);
@@ -475,7 +477,9 @@ class ConversationEngine {
     if (langCode === 'te-IN') {
       if (d.intent === 'sale') {
         const unitLabel = d.unit ? ` ${d.unit}` : '';
-        const qtyText = d.quantity && d.quantity !== 1 ? `${d.quantity}${unitLabel} ${d.item}` : `${d.item}`;
+        let itemLabel = d.item || 'వస్తువు';
+        itemLabel = itemLabel.replace(/\s+(?:కి|కు)$/u, '').trim();
+        const qtyText = d.quantity && d.quantity !== 1 ? `${d.quantity}${unitLabel} ${itemLabel}` : `${itemLabel}`;
         const payType = d.paymentType === 'cash' ? 'నగదు' : d.paymentType.toUpperCase();
         return `${qtyText} కి ${formatRupees(d.amount)} ${payType} అమ్మకం నమోదయింది. సేవ్ చేయడానికి 1 నొక్కండి లేదా 'save' అనండి. మార్చడానికి 2 నొక్కండి.`;
       }

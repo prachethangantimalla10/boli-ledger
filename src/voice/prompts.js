@@ -6,7 +6,7 @@ function formatRupees(n) {
 }
 
 function buildLanguageGreeting(langCode, availableLanguages) {
-  const menu = availableLanguages.map((l, idx) => `${idx + 1} for ${l.name} (${l.nativeName})`).join(', ');
+  const menu = availableLanguages.map((l) => `${l.dtmfKey} for ${l.name} (${l.nativeName})`).join(', ');
   const lang = getLanguageByCode(langCode);
   if (langCode === 'hi-IN') {
     return `बोली लेजर में आपका स्वागत है। अपनी भाषा चुनें: ${menu}। मदद के लिए कभी भी 'help' बोलें।`;

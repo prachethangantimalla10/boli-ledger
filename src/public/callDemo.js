@@ -31,20 +31,14 @@ class BrowserCallController {
     const SpeechRecognition = typeof window !== 'undefined' ? (window.SpeechRecognition || window.webkitSpeechRecognition) : null;
     const hasSpeechRecognition = Boolean(SpeechRecognition);
     const hasSpeechSynthesis = typeof window !== 'undefined' && Boolean(window.speechSynthesis);
-    const voices = hasSpeechSynthesis ? window.speechSynthesis.getVoices() : [];
 
-    // Check which of our supported Indian language codes have browser voices or recognizer support.
+    // Keep all supported Indian languages in canonical catalog order so keypad digits 1..8 are 100% stable
     const candidateCodes = ['en-IN', 'hi-IN', 'ta-IN', 'te-IN', 'mr-IN', 'bn-IN', 'kn-IN', 'gu-IN'];
-    const supported = candidateCodes.filter((code) => {
-      const langPrefix = code.split('-')[0].toLowerCase();
-      if (code === 'en-IN' || code === 'hi-IN' || code === 'te-IN') return true;
-      return voices.some((v) => String(v.lang || '').toLowerCase().startsWith(langPrefix));
-    });
 
     return {
       hasSpeechRecognition,
       hasSpeechSynthesis,
-      supportedLanguages: supported.length ? supported : ['en-IN', 'hi-IN', 'te-IN'],
+      supportedLanguages: candidateCodes,
     };
   }
 

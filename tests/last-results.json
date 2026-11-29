@@ -1,5 +1,5 @@
 {
-  "ranAt": "2026-11-29T12:11:23.567Z",
+  "ranAt": "2026-11-29T12:17:38.961Z",
   "summary": {
     "total": 30,
     "passed": 30,
@@ -10,7 +10,7 @@
       "suite": "ledger.test.js",
       "name": "separates ledgers strictly by vendor",
       "status": "pass",
-      "durationMs": 5,
+      "durationMs": 4,
       "error": null
     },
     {
@@ -45,7 +45,7 @@
       "suite": "ledger.test.js",
       "name": "tracks udhaar credit, repayments, edits, and deletions",
       "status": "pass",
-      "durationMs": 2,
+      "durationMs": 4,
       "error": null
     },
     {
@@ -59,7 +59,7 @@
       "suite": "ledger.test.js",
       "name": "never calls sales minus expenses profit and computes estimated profit only when COGS is known",
       "status": "pass",
-      "durationMs": 2,
+      "durationMs": 3,
       "error": null
     },
     {
@@ -80,14 +80,14 @@
       "suite": "nlu-and-conversation.test.js",
       "name": "completes an expense conversation and supports undo last entry",
       "status": "pass",
-      "durationMs": 4,
+      "durationMs": 5,
       "error": null
     },
     {
       "suite": "nlu-and-conversation.test.js",
       "name": "completes stock purchase and stock-reducing sale conversation",
       "status": "pass",
-      "durationMs": 10,
+      "durationMs": 9,
       "error": null
     },
     {
@@ -122,21 +122,21 @@
       "suite": "nlu-and-conversation.test.js",
       "name": "supports complete voice conversation, NLU parsing, confirmations, and summaries in Telugu",
       "status": "pass",
-      "durationMs": 7,
+      "durationMs": 9,
       "error": null
     },
     {
       "suite": "api-and-browser.test.js",
       "name": "runs honestly in demo mode with no phone number or secrets leaked when credentials are absent",
       "status": "pass",
-      "durationMs": 7,
+      "durationMs": 8,
       "error": null
     },
     {
       "suite": "api-and-browser.test.js",
       "name": "routes inbound Exotel webhooks into the shared conversation engine when configured",
       "status": "pass",
-      "durationMs": 24,
+      "durationMs": 25,
       "error": null
     },
     {
@@ -150,21 +150,21 @@
       "suite": "api-and-browser.test.js",
       "name": "runs microphone hardware diagnostic and exercises speech recognition lifecycle safely",
       "status": "pass",
-      "durationMs": 5,
+      "durationMs": 6,
       "error": null
     },
     {
       "suite": "audit-e2e.test.js",
       "name": "Case 1: records ₹50 cash sale by voice, appears once in ledger and today total",
       "status": "pass",
-      "durationMs": 22,
+      "durationMs": 23,
       "error": null
     },
     {
       "suite": "audit-e2e.test.js",
       "name": "Case 2: records ₹40 expense, asks for this week expenses, confirms ₹40 with correct week dates",
       "status": "pass",
-      "durationMs": 7,
+      "durationMs": 6,
       "error": null
     },
     {
@@ -192,7 +192,7 @@
       "suite": "audit-e2e.test.js",
       "name": "Case 6: creates reminder, triggers due time, marks done, and verifies persistence",
       "status": "pass",
-      "durationMs": 4,
+      "durationMs": 3,
       "error": null
     },
     {

@@ -278,7 +278,11 @@ function extractCustomerName(rawText) {
     /\bdoes\s+([a-zA-Z\u0C00-\u0C7F][a-zA-Z\u0C00-\u0C7F\s]{1,25}?)\s+owe\b/i,
   ];
 
-  const stopWords = new Set(['sale', 'expense', 'udhaar', 'credit', 'money', 'rupees', 'roopayalu', 'cash', 'nagadu', 'upi', 'me', 'my', 'who', 'add', 'paid', 'appu', 'baaki', 'నేను', 'అమ్మకం', 'ఖర్చు']);
+  const stopWords = new Set([
+    'sale', 'expense', 'udhaar', 'credit', 'money', 'rupees', 'roopayalu', 'roopayala',
+    'cash', 'nagadu', 'upi', 'me', 'my', 'who', 'add', 'paid', 'appu', 'baaki',
+    'నేను', 'అమ్మకం', 'ఖర్చు', 'ఎవరు', 'ఎవరికి', 'ఎవరి', 'ఎవరి వద్ద', 'బాకీ', 'అప్పు', 'ఉన్నారు', 'ఉంది'
+  ]);
   for (const pat of patterns) {
     const m = clean.match(pat);
     if (m && m[1]) {
@@ -351,8 +355,9 @@ function parseUtterance(rawText, { confidence = 1, now = new Date() } = {}) {
     }
   }
 
-  if (/\b(who owes|owes me|kis kis|udhaar list|credit list|how much does|evaru ivvali|evaru baaki)\b/.test(lower) || lower.includes('ఎవరు ఇవ్వాలి') || lower.includes('ఎవరు బాకీ')) {
-    const customerNickname = extractCustomerName(text);
+  if (/\b(who owes|owes me|kis kis|udhaar list|credit list|how much does|evaru ivvali|evaru baaki|evaru unnaru)\b/.test(lower) || lower.includes('ఎవరు ఇవ్వాలి') || lower.includes('ఎవరు బాకీ') || lower.includes('ఎవరు ఉన్నారు') || lower.includes('బాకీ ఉన్నారు') || lower.includes('ఎవరు')) {
+    const isGenericDebtorList = /\b(who owes|owes me|who|evaru ivvali|evaru baaki|evaru)\b/.test(lower) || lower.includes('ఎవరు') || lower.includes('బాకీ ఉన్నారు');
+    const customerNickname = isGenericDebtorList ? null : extractCustomerName(text);
     return { type: 'intent', intent: 'udhaar_query', slots: { customerNickname }, rawText: text };
   }
 
@@ -506,6 +511,11 @@ function parseUtterance(rawText, { confidence = 1, now = new Date() } = {}) {
       if (!itemPhrase && unit) {
         itemPhrase = unit;
       }
+    }
+
+    // If item phrase resolves to a generic transaction word or empty, set to null so conversation asks or labels unspecified
+    if (itemPhrase && /^(?:sale|ammakam|becha|bikri|item)$/i.test(itemPhrase.trim())) {
+      itemPhrase = null;
     }
 
     return {

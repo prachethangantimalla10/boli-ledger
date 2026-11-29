@@ -180,8 +180,8 @@ function matchLanguageChoice(input, availableLanguages) {
 
   for (let i = 0; i < availableLanguages.length; i += 1) {
     const lang = availableLanguages[i];
-    const positionalKey = String(i + 1);
-    if (clean === positionalKey || clean === lang.dtmfKey || clean === lang.code.toLowerCase()) {
+    // Check canonical dtmfKey first, or language code
+    if (clean === lang.dtmfKey || clean === lang.code.toLowerCase()) {
       return lang;
     }
     if (lang.aliases.some((alias) => clean === alias || clean.includes(alias))) {
