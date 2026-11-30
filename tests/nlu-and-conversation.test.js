@@ -142,8 +142,11 @@ describe('Complete Call Conversations (7-Step Flow)', () => {
     const { ledger, engine } = setupEngine();
     const callId = startAndPickEnglish(engine);
 
-    // Record an expense first
-    engine.handleTurn(callId, { text: 'Expense, ₹40 for cups' });
+    // Record an expense first - verify item does NOT include stray currency symbol '₹ cups'
+    const expTurn = engine.handleTurn(callId, { text: 'Expense, ₹40 for cups' });
+    assert.equal(expTurn.state, 'CONFIRM_SAVE');
+    assert.match(expTurn.reply, /expense of ₹40 for cups\./i);
+    assert.doesNotMatch(expTurn.reply, /₹ cups/);
     engine.handleTurn(callId, { dtmf: '1' });
 
     // Ask "What are my expenses this week?"
@@ -151,6 +154,12 @@ describe('Complete Call Conversations (7-Step Flow)', () => {
     assert.match(expWeek.reply, /Monday/i);
     assert.match(expWeek.reply, /Sunday/i);
     assert.match(expWeek.reply, /₹40/);
+
+    // Exact phrase: "Today's cash & UPI" must return totals without entering sale flow
+    const totalsExact = engine.handleTurn(callId, { text: "Today's cash & UPI" });
+    assert.equal(totalsExact.state, 'POST_ACTION');
+    assert.match(totalsExact.reply, /Cash ₹\d+, UPI ₹\d+/i);
+    assert.doesNotMatch(totalsExact.reply, /total sale amount/i);
 
     const totals = engine.handleTurn(callId, { text: "What were today's cash and UPI totals?" });
     assert.match(totals.reply, /not payment-verified/i);
@@ -164,6 +173,32 @@ describe('Complete Call Conversations (7-Step Flow)', () => {
     const savedRem = engine.handleTurn(callId, { dtmf: '1' });
     assert.equal(savedRem.saved, true);
     assert.ok(ledger.listReminders('asha-tea').some((r) => /buy cups/i.test(r.title)));
+  });
+
+  it('recovers cleanly when user interrupts incomplete command with a new query or command', () => {
+    const { ledger, engine } = setupEngine();
+    const callId = startAndPickEnglish(engine);
+
+    // Incomplete sale (missing amount) puts session in COLLECT_MISSING
+    const incomplete = engine.handleTurn(callId, { text: 'cash sale' });
+    assert.equal(incomplete.state, 'COLLECT_MISSING');
+    assert.equal(incomplete.missingField, 'amount');
+
+    // User interrupts with "Today's cash & UPI" instead of providing the missing amount
+    const interruptQuery = engine.handleTurn(callId, { text: "Today's cash & UPI" });
+    assert.equal(interruptQuery.state, 'POST_ACTION');
+    assert.match(interruptQuery.reply, /Cash ₹\d+, UPI ₹\d+/i);
+    assert.doesNotMatch(interruptQuery.reply, /total sale amount/i);
+
+    // Next command is an expense - must be processed as an expense, NOT swallowed into old sale
+    const nextExp = engine.handleTurn(callId, { text: 'Expense, ₹40 for cups' });
+    assert.equal(nextExp.state, 'CONFIRM_SAVE');
+    assert.match(nextExp.reply, /expense of ₹40 for cups\./i);
+    assert.doesNotMatch(nextExp.reply, /₹ cups/);
+
+    const savedExp = engine.handleTurn(callId, { dtmf: '1' });
+    assert.equal(savedExp.saved, true);
+    assert.equal(savedExp.lastSavedRef.entityType, 'expense');
   });
 
   it('handles misheard/noisy amounts, ambiguous pair disambiguation, keypad correction, slower/repeat, and language change', () => {

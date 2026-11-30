@@ -417,7 +417,7 @@ class ConversationEngine {
   }
 
   handleMissingSlotInput(session, rawInput, confidence) {
-    if (/\b(cancel|stop|chhodo)\b/i.test(rawInput) || rawInput === '0') {
+    if (/\b(cancel|stop|chhodo|vaddu)\b/i.test(rawInput) || rawInput === '0' || rawInput === 'వద్దు') {
       session.pendingDraft = null;
       session.missingField = null;
       session.state = 'POST_ACTION';
@@ -426,6 +426,23 @@ class ConversationEngine {
 
     if (confidence < 0.55) {
       return this.respond(session, buildUncertainAmountPrompt(session.language));
+    }
+
+    // Protect conversational state: if caller switches to a new command or query instead of answering the slot
+    const parsed = parseUtterance(rawInput, { confidence, now: new Date() });
+    if (parsed.type === 'intent') {
+      const isDifferentIntent = parsed.intent !== session.pendingDraft?.intent;
+      const isFullRestatement =
+        parsed.intent === session.pendingDraft?.intent &&
+        parsed.slots &&
+        Object.keys(parsed.slots).some((k) => parsed.slots[k] !== null && k !== session.missingField);
+
+      if (isDifferentIntent || isFullRestatement) {
+        session.pendingDraft = null;
+        session.missingField = null;
+        session.state = 'LISTEN_ACTION';
+        return this.processFreshUtterance(session, rawInput, confidence);
+      }
     }
 
     const field = session.missingField;

@@ -216,8 +216,10 @@ function extractCurrencyAmount(rawText) {
 
 function cleanItemPhrase(phrase) {
   return String(phrase || '')
-    .replace(/(?:₹|rs\.?)\s*\d+(?:\.\d+)?/gi, '')
-    .replace(/\b\d+(?:\.\d+)?\s*(?:rupees?|rupaye|roopayalu|roopayala|రూపాయలు|రూపాయల|rs\.?)\b/gi, '')
+    .replace(/(?:₹|rs\.?)\s*\d+(?:\.\d+)?/gi, ' ')
+    .replace(/\b\d+(?:\.\d+)?\s*(?:rupees?|rupaye|roopayalu|roopayala|రూపాయలు|రూపాయల|rs\.?)\b/gi, ' ')
+    .replace(/[₹$€£]/g, ' ')
+    .replace(/\b(?:rs|inr)\b/gi, ' ')
     .replace(/[,;]/g, ' ')
     .replace(/\b(cash|upi|gpay|paytm|phonepe|online|other|card|sale|sold|becha|expense|spent|kharcha|bought|kharida|add|stock|to|for|of|on|in|ka|ke|ki|ku|kosam|ammakam|ammina|ammanu|kharchu|kharchulu|konna|konnanu)\b/gi, ' ')
     .replace(/(?:^|\s+)(?:నేను|కొన్నాను|కొన్నాం|కొన్న|అమ్మకం|అమ్మిన|అమ్మాను|ఖర్చు|ఖర్చులు|కోసం|నగదు)(?:\s+|$)/gi, ' ')
@@ -341,8 +343,16 @@ function parseUtterance(rawText, { confidence = 1, now = new Date() } = {}) {
     return { type: 'intent', intent: 'summary_weekly', slots: {}, rawText: text };
   }
 
-  if ((/\b(cash|upi|nagadu)\b/.test(lower) || lower.includes('నగదు')) && (/\b(total|totals|kitna|summary|how much|were|entha)\b/.test(lower) || lower.includes('ఎంత'))) {
-    return { type: 'intent', intent: 'totals_query', slots: {}, rawText: text };
+  const mentionsCashAndUpi = (/\b(cash|nagadu)\b/.test(lower) || lower.includes('నగదు')) && (/\bupi\b/.test(lower) || lower.includes('యూపీఐ'));
+  const isTotalsQuery = (/\b(cash|upi|nagadu)\b/.test(lower) || lower.includes('నగదు')) && (/\b(total|totals|kitna|summary|how much|were|entha|hisab|lekka)\b/.test(lower) || lower.includes('ఎంత') || lower.includes('లెక్క'));
+  const isDailyCashUpi = (/\b(today|today's|daily|aaj|eeroju)\b/.test(lower) || lower.includes('ఈరోజు')) && (/\b(cash|upi|nagadu)\b/.test(lower) || lower.includes('నగదు')) && !/\b(sold|bought|spent|becha|kharida|konna|ammina)\b/.test(lower) && extractCurrencyAmount(text) === null;
+
+  if (mentionsCashAndUpi || isTotalsQuery || isDailyCashUpi) {
+    const hasSaleVerb = /\b(sold|becha|bechi|ammina|ammanu|sale of)\b/.test(lower) || lower.includes('అమ్మాను');
+    const hasAmount = extractCurrencyAmount(text) !== null;
+    if (!hasSaleVerb && !hasAmount) {
+      return { type: 'intent', intent: 'totals_query', slots: {}, rawText: text };
+    }
   }
 
   if ((/\b(today|daily|aaj|eeroju)\b/.test(lower) || lower.includes('ఈరోజు')) && (/\b(summary|report|hisab|total|lekka|vivaraalu)\b/.test(lower) || lower.includes('లెక్క') || lower.includes('వివరాలు'))) {
@@ -462,8 +472,12 @@ function parseUtterance(rawText, { confidence = 1, now = new Date() } = {}) {
   // 7. Expense ("Expense, ₹40 for cups", "Spent 120 on milk", Telugu "Kharchu ₹40 cups kosam")
   if (/\b(expense|spent|kharcha|kharch|kharchu|kharchulu|paid for|bill)\b/.test(lower) || lower.includes('ఖర్చు') || lower.includes('ఖర్చులు')) {
     const amount = extractCurrencyAmount(text) ?? (normalized.match(/\b(\d+(?:\.\d+)?)\b/) ? Number(normalized.match(/\b(\d+(?:\.\d+)?)\b/)[1]) : null);
+    const withoutAmount = normalized
+      .replace(/(?:₹|rs\.?)\s*\d+(?:\.\d+)?/gi, ' ')
+      .replace(/\b\d+(?:\.\d+)?\s*(?:rupees?|rupaye|roopayalu|roopayala|రూపాయలు|రూపాయల|rs\.?)\b/gi, ' ')
+      .replace(/\b\d+(?:\.\d+)?\b/g, ' ');
     const item = cleanItemPhrase(
-      normalized.replace(/\b\d+(?:\.\d+)?\b/g, ' ').replace(/\b(expense|spent|kharcha|kharch|kharchu|kharchulu|paid|ke liye|on|for|kosam|ఖర్చు|ఖర్చులు)\b/gi, ' ')
+      withoutAmount.replace(/\b(expense|spent|kharcha|kharch|kharchu|kharchulu|paid|ke liye|on|for|kosam|ఖర్చు|ఖర్చులు)\b/gi, ' ')
     );
     return {
       type: 'intent',

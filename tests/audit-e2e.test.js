@@ -58,7 +58,10 @@ describe('Full End-to-End User Cases Audit (8 Specific Vendor Scenarios)', () =>
     engine.handleTurn(session.callId, { dtmf: '1' });
 
     // Record expense
-    engine.handleTurn(session.callId, { text: 'Expense, ₹40 for cups' });
+    const expTurn = engine.handleTurn(session.callId, { text: 'Expense, ₹40 for cups' });
+    assert.equal(expTurn.state, 'CONFIRM_SAVE');
+    assert.match(expTurn.reply, /expense of ₹40 for cups\./i);
+    assert.doesNotMatch(expTurn.reply, /₹ cups/);
     const savedExp = engine.handleTurn(session.callId, { dtmf: '1' });
     assert.equal(savedExp.saved, true);
 
@@ -139,6 +142,13 @@ describe('Full End-to-End User Cases Audit (8 Specific Vendor Scenarios)', () =>
     assert.match(totals.reply, /Cash ₹60/i);
     assert.match(totals.reply, /UPI ₹90/i);
     assert.match(totals.reply, /not payment-verified/i);
+
+    // Exact quick-chip phrase: "Today's cash & UPI"
+    const exactQuery = engine.handleTurn(session.callId, { text: "Today's cash & UPI" });
+    assert.equal(exactQuery.state, 'POST_ACTION');
+    assert.match(exactQuery.reply, /Cash ₹60/i);
+    assert.match(exactQuery.reply, /UPI ₹90/i);
+    assert.doesNotMatch(exactQuery.reply, /total sale amount/i);
 
     const summary = ledger.getPeriodSummary('test-vendor-1', 'today');
     assert.equal(summary.cashTotal, 60);
